@@ -1,0 +1,16 @@
+dataset,policy,batches,schedule,fault,query,after_batch,n_seqs,oracle_size,returned,missing,extra,utility_mismatch,period_mismatch,increment_seqs,threshold,candidates,fresh,gap_rejected,tracked_after,action,r,kept_on_abort,budget_ms,attempt_ms,attempt_load_ms,attempt_preprocess_ms,attempt_enum_ms,attempt_rebuild_ms,abort_phase,heap_guard_mb,heap_start_mb,heap_abort_mb,heap_live_after_abort_mb,heap_valve_collections,abort_cause,fhat_us,charge_us,reserve_us,gate,attempt_budget_us,floor_us,bound_log2,bound_form,selector_us,selector_rate,bound_gate,selector_b,engine_nodes,seed_gc
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,0,4,49313,2605,2605,0,0,0,0,0,2210929,2605,0,0,2605,seed,0.00,0,0,0,0,0,0,0,,0,-1,-1,-1,0,,0,0,0,0,0,0,,,0,100000000.0,,,454025,0
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,1,8,57533,2584,2584,0,0,0,0,8220,2697074,2584,0,0,2604,aborted,8.22,0,2439,2444,5,87,2353,0,mining,19660,1037,5508,729,0,deadline,2439788,2542371,141395,0,2439788,0,,,17924,100000000.0,,6849,8508382,0
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,2,12,65753,2628,2628,0,0,0,0,16440,3207317,2628,0,0,2596,aborted,16.44,0,141,142,7,42,93,0,mining,19660,2540,1606,147,0,deadline,2359135,174097,203211,0,141395,1665,,,3966,100000000.0,window,6849,674669,0
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,3,16,73973,2666,2666,0,0,0,0,24660,3698720,2666,0,0,2593,skipped,24.66,0,0,0,0,0,0,0,,0,-1,-1,-1,0,,2712406,0,474451,0,0,0,,,0,100000000.0,,,622566,0
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,4,20,82186,2630,2630,0,0,0,0,32873,4173038,2630,0,0,2592,skipped,32.87,0,0,0,0,0,0,0,,0,-1,-1,-1,0,,3006601,0,775111,0,0,0,,,0,100000000.0,,,614447,0
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,0,4,49313,2605,2605,0,0,0,0,0,2210929,2605,0,0,2605,seed,0.00,0,0,0,0,0,0,0,,0,-1,-1,-1,0,,0,0,0,0,0,0,,,0,100000000.0,,,454025,1
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,1,8,57533,2584,2584,0,0,0,0,8220,2697074,2584,0,0,2604,aborted,8.22,0,2076,2077,3,21,2053,0,mining,19660,988,1062,502,0,deadline,2076423,2139476,144589,0,2076423,0,,,10786,100000000.0,,6849,8144063,0
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,2,12,65753,2628,2628,0,0,0,0,16440,3207317,2628,0,0,2596,aborted,16.44,0,144,145,6,49,90,0,mining,19660,1583,1257,154,0,deadline,2248747,181630,187833,0,144589,51,,,4331,100000000.0,window,6849,670865,0
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,3,16,73973,2666,2666,0,0,0,0,24660,3698720,2666,0,0,2593,skipped,24.66,0,0,0,0,0,0,0,,0,-1,-1,-1,0,,2659631,0,453796,0,0,0,,,0,100000000.0,,,622566,0
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,4,20,82186,2630,2630,0,0,0,0,32873,4173038,2630,0,0,2592,skipped,32.87,0,0,0,0,0,0,0,,0,-1,-1,-1,0,,3113500,0,765146,0,0,0,,,0,100000000.0,,,614447,0
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,0,4,49313,2605,2605,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,454025,0
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,1,8,57533,2584,2584,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,548443,0
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,2,12,65753,2628,2628,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,572131,0
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,3,16,73973,2666,2666,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,622566,0
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,4,20,82186,2630,2630,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,614447,0
