@@ -1,0 +1,16 @@
+dataset,policy,batches,schedule,fault,query,after_batch,ingest_ms,query_ms,discovery_mine_ms,rebuild_ms,seed_ms
+DUNNHUMBY-HW-COMM,remine-nogc,21,every:4,0,0,4,0,2917,,,0
+DUNNHUMBY-HW-COMM,remine-nogc,21,every:4,0,1,8,0,2770,,,
+DUNNHUMBY-HW-COMM,remine-nogc,21,every:4,0,2,12,0,3109,,,
+DUNNHUMBY-HW-COMM,remine-nogc,21,every:4,0,3,16,0,3504,,,
+DUNNHUMBY-HW-COMM,remine-nogc,21,every:4,0,4,20,0,4024,,,
+DUNNHUMBY-HW-COMM,bud3rbw,21,every:4,0,0,4,0,2689,2688,0,0
+DUNNHUMBY-HW-COMM,bud3rbw,21,every:4,0,1,8,137,733,571,159,
+DUNNHUMBY-HW-COMM,bud3rbw,21,every:4,0,2,12,13,631,619,11,
+DUNNHUMBY-HW-COMM,bud3rbw,21,every:4,0,3,16,13,1009,995,11,
+DUNNHUMBY-HW-COMM,bud3rbw,21,every:4,0,4,20,12,1486,1461,23,
+DUNNHUMBY-HW-COMM,bud3rbw-sgc,21,every:4,0,0,4,0,2620,2619,0,0
+DUNNHUMBY-HW-COMM,bud3rbw-sgc,21,every:4,0,1,8,14,401,344,55,
+DUNNHUMBY-HW-COMM,bud3rbw-sgc,21,every:4,0,2,12,10,640,628,10,
+DUNNHUMBY-HW-COMM,bud3rbw-sgc,21,every:4,0,3,16,11,1013,1001,11,
+DUNNHUMBY-HW-COMM,bud3rbw-sgc,21,every:4,0,4,20,12,1546,1525,19,
