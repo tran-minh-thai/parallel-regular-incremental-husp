@@ -16,9 +16,10 @@ import java.util.Map;
  * <p>
  * Follows the paper's Algorithm 1 and Sections 3.5-3.7, checked against its worked example (test.RIncHuspExampleCheck):
  * <ul>
- *   <li><b>Seeding:</b> one SEQUENTIAL RHusp pass over {@code D_old} at minUtility ({@link AlgoRHUSP}); the tracked set is the
- *       regular high-utility patterns (HS) plus the regular semi-high ones (SHS, Definition 22): patterns generated in that pass
- *       with utility at least the buffer ratio times minUtility.</li>
+ *   <li><b>Seeding:</b> one SEQUENTIAL RHusp pass over {@code D_old} at minUtility ({@link AlgoRHUSP}) with the paper's
+ *       candidate condition (Definitions 20-21: regular, and utility plus the remaining utility after the first occurrence at
+ *       least minUtility); the tracked set is the regular high-utility patterns (HS) plus the regular semi-high ones (SHS,
+ *       Definition 22): patterns generated in that pass with utility at least the buffer ratio times minUtility.</li>
  *   <li><b>Update:</b> each new sequence is matched against the tracked patterns of the prefix tree, and only tracked nodes
  *       accumulate utility and regularity; prefix nodes that carry no pattern stay empty (Fig. 1 of the paper).</li>
  *   <li><b>Pruning after each batch:</b> a tracked pattern stays if it is regular and its utility is at least the buffer ratio
@@ -66,7 +67,8 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
     public double bufferFactor = 0.4;
 
     /** Test hook reproducing the earlier re-implementation, which the example check must catch: 1 = no pruning after a batch;
-     *  2 = seeding mines the whole space at the buffer threshold instead of minUtility. */
+     *  2 = seeding mines the whole space at the buffer threshold instead of minUtility; 3 = seeding generates candidates by the
+     *  PEU bound instead of the paper's utility + remUtility of the first occurrence. */
     public static int FAULT = 0;
 
     /** Absolute regularity bound; 0 = relative. With a constant bound the per-batch pruning that
@@ -98,6 +100,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
         // threshold (the SHS list of Definition 22). Mining the whole space at the buffer threshold instead would track
         // patterns the paper never generates.
         staticMiner.reportBelow = (long) Math.ceil(bufferFactor * minUtil);
+        staticMiner.paperBound = FAULT != 2 && FAULT != 3;   // the paper's candidate condition (Definitions 20-21)
         Map<String, long[]> seeds = FAULT == 2 ? staticMiner.mine(db, staticMiner.reportBelow, maxReg) : staticMiner.mine(db, minUtil, maxReg);
         for (Map.Entry<String, long[]> e : seeds.entrySet())
             // Seed the TRUE last occurrence, never a placeholder. Seeding numSequences-1 here once

@@ -17,9 +17,11 @@ import java.util.*;
  * after the second (S8-S9) against the right half; and the tracked patterns (HS and SHS, with utility, regularity and last
  * sequence) after each step against the tree of Figs. 1, 2 and 3, which also checks the pruning after each increment
  * (Fig. 2 drops &lt;bf&gt;). Items a..f are 1..6. A two-sequence synthetic case checks the seeding where the example
- * cannot: a pattern that reaches the buffer threshold under a prefix whose PEU bound is below minUtility is not tracked.
+ * cannot: a pattern that reaches the buffer threshold under a prefix whose PEU bound is below minUtility is not tracked. A
+ * second, three-sequence case checks the paper's candidate condition (Definitions 20-21) against the PEU bound.
  * A fault argument must make the check fail: "reg2" mines with maxReg 2, "swap" feeds the two increments in reverse
- * order, "noprune" and "wideseed" reproduce the two deviations of the earlier re-implementation (AlgoRIncHUSP.FAULT 1, 2). Prints how many values were compared. Exit 0 only when every compared value matches.
+ * order, "noprune", "wideseed" and "peubound" reproduce the three deviations of the earlier re-implementation
+ * (AlgoRIncHUSP.FAULT 1, 2, 3). Prints how many values were compared. Exit 0 only when every compared value matches.
  */
 public class RIncHuspExampleCheck {
     static final int[] EU = {0, 4, 3, 7, 2, 5, 1};                 // a..f
@@ -59,7 +61,7 @@ public class RIncHuspExampleCheck {
     public static void main(String[] a) {
         String fault = a.length > 0 ? a[0] : "";
         int maxReg = fault.equals("reg2") ? 2 : 3;
-        AlgoRIncHUSP.FAULT = fault.equals("noprune") ? 1 : fault.equals("wideseed") ? 2 : 0;
+        AlgoRIncHUSP.FAULT = fault.equals("noprune") ? 1 : fault.equals("wideseed") ? 2 : fault.equals("peubound") ? 3 : 0;
         List<List<int[]>> db = new ArrayList<>();
         for (int[][] s : RAW) {
             List<int[]> seq = new ArrayList<>();
@@ -101,6 +103,20 @@ public class RIncHuspExampleCheck {
         s2.setAbsoluteMaxReg(2);
         s2.initialBuild(syn, 0.2, 0.0);
         compare("RIncHusp tracked on the synthetic case", lastOneBased(letters(s2.trackedPatterns())), new String[][]{{"<z>", "60", "2", "2"}});
+
+        // A case where the paper's candidate condition and the PEU bound disagree (found by a differential test against an
+        // independent reference). Utilities: S1 = (a 1, c 24, e 2)(b 2)(c 6)(b 1, d 2, e 2), S2 = (a 3, d 3), S3 = (e 6); total 52,
+        // minUtility ceil(0.15 x 52) = 8, buffer threshold ceil(0.6 x 8) = 5, maxReg 2. <d> has utility 2 + 3 = 5, but utility
+        // plus the remainder after its first occurrence is 5 + 2 + 0 = 7 < 8, so the paper never generates it; <e> (2 + 6 = 8) is HS.
+        List<List<int[]>> syn2 = new ArrayList<>();
+        syn2.add(new ArrayList<>(Arrays.asList(new int[]{1, 1, 3, 24, 5, 2}, new int[]{2, 2}, new int[]{3, 6}, new int[]{2, 1, 4, 2, 5, 2})));
+        syn2.add(new ArrayList<>(Collections.singletonList(new int[]{1, 3, 4, 3})));
+        syn2.add(new ArrayList<>(Collections.singletonList(new int[]{5, 6})));
+        AlgoRIncHUSP s3 = new AlgoRIncHUSP();
+        s3.bufferFactor = 0.6;
+        s3.setAbsoluteMaxReg(2);
+        s3.initialBuild(syn2, 0.15, 0.0);
+        compare("RIncHusp tracked on the candidate-bound case", lastOneBased(letters(s3.trackedPatterns())), new String[][]{{"<e>", "8", "2", "3"}});
 
         System.out.printf("RIncHusp example check (fault %s): compared %d values, %d mismatching%n",
                 fault.isEmpty() ? "none" : fault, compared, mismatches);

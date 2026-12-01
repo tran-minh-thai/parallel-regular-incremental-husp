@@ -417,7 +417,7 @@
       "policies": [
         "suite"
       ],
-      "limit_s": 21600,
+      "limit_s": 86400,
       "props": [
         "-Dsuite.threads=1,2,4,8,16",
         "-Dsuite.algos=RIncHusp-Fix0.4,RIncHusp-Fix0.9,P-RIncHUSP"
@@ -425,7 +425,7 @@
       "args": [
         "--absolute"
       ],
-      "about": "the RIncHusp baseline re-measured after it was made to seed and prune as the paper does (checked against the paper's worked example): every scenario that runs it, on the four data sets that run it, with P-RIncHUSP in the same JVM as a same-session reference; the other algorithms of these scenarios are skipped (-Dsuite.algos) and keep their SUITE-RN rows"
+      "about": "the RIncHusp baseline re-measured after it was made to seed and prune as the paper does (checked against the paper's worked example): every scenario that runs it, on the four data sets that run it, with P-RIncHUSP in the same JVM as a same-session reference; the other algorithms of these scenarios are skipped (-Dsuite.algos) and keep their SUITE-RN rows; the baseline seeds with the paper's candidate condition (Definitions 20-21), so one run on BIBLE takes about 14 minutes and a cell may run for hours: limit 24 h per cell, the 60-minute limit per run is unchanged"
     },
     "SUITE-MU": {
       "kind": "suite",
@@ -450,7 +450,7 @@
       "policies": [
         "suite"
       ],
-      "limit_s": 21600,
+      "limit_s": 86400,
       "props": [
         "-Dsuite.threads=1,2,4,8,16"
       ],
