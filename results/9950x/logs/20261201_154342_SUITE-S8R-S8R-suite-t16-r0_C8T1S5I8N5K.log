@@ -1,0 +1,26 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-S8R-S8R-suite-t16-r0-C8T1S5I8N5K -cp out test.ExperimentOfficial --absolute --only=C8T1S5I8N5K --scenarios=S8R
+# commit edf07b5c1996c316d68bb02a6d6f52c0b0e62837
+### --only: partial run of 1 dataset(s): [C8T1S5I8N5K] ###
+### RUN DIR -> results/9950x/suite/run_20261201_154342_SUITE-S8R-S8R-suite-t16-r0-C8T1S5I8N5K_836cf5ae
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261201_154342_SUITE-S8R-S8R-suite-t16-r0-C8T1S5I8N5K_836cf5ae ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items C8T1S5I8N5K] 68240 distinct, largest id in file 4999999, renumbered to 1..68240
+   [stats C8T1S5I8N5K] N=47132 distinctItems=68240 avgLen=18.8 maxLen=94 avgEvents=2.4 maxEvents=10 totalUtil=47416411
+
+### ABSOLUTE maxReg: B = 2827 sequences (declared; constant at every batch) ###
+
+========== C8T1S5I8N5K | 47132 sequences | ?=0.0010 ?=0.06 | recall=SKIPPED (N>40000) | best T=16 (machine has 32) ==========
+-- S8R batch-count sweep, tail-only update vs rescan (best T=16) --
+   [S8R-rescanscale B=2        P-RIncHUSP      T=16]    147 ms |   235.3 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=2        P-RIncHUSP-rescan T=16]    194 ms |   267.9 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=4        P-RIncHUSP      T=16]    154 ms |   227.3 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=4        P-RIncHUSP-rescan T=16]    204 ms |   352.6 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=8        P-RIncHUSP      T=16]    163 ms |   218.7 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=8        P-RIncHUSP-rescan T=16]    211 ms |   414.0 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=16       P-RIncHUSP      T=16]    173 ms |   392.1 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=16       P-RIncHUSP-rescan T=16]    236 ms |   383.8 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=32       P-RIncHUSP      T=16]    208 ms |   361.2 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=32       P-RIncHUSP-rescan T=16]    268 ms |   353.0 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=64       P-RIncHUSP      T=16]    285 ms |   354.2 MB | HS=5612 SHS=0
+   [S8R-rescanscale B=64       P-RIncHUSP-rescan T=16]    335 ms |   428.0 MB | HS=5612 SHS=0
+### DONE. dir: results\9950x\suite\run_20261201_154342_SUITE-S8R-S8R-suite-t16-r0-C8T1S5I8N5K_836cf5ae ###
