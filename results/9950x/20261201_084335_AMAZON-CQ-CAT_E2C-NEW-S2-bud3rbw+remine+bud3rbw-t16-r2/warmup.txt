@@ -1,0 +1,3 @@
+warm-up on the old part (73967 sequences) at ratio 0.01, results discarded
+remine-nogc ms=713
+bud3fs ms=360
