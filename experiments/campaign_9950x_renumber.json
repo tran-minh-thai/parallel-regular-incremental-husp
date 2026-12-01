@@ -281,6 +281,38 @@
         "--absolute"
       ],
       "about": "scenario S5 again, with the rescan ablation (P-RIncHUSP-rescan: each pattern's regularity recomputed from its full occurrence list at every batch) beside P-RIncHUSP, P-RIncHUSP-invidx and Fix(0.4), all in one JVM per data set, so the S5 table comes from one code version"
+    },
+    "SUITE-S8R": {
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S8R"
+        ],
+        [
+          "LEVIATHAN",
+          "S8R"
+        ],
+        [
+          "BIBLE",
+          "S8R"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S8R"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "limit_s": 21600,
+      "props": [
+        "-Dsuite.threads=1,2,4,8,16"
+      ],
+      "args": [
+        "--absolute"
+      ],
+      "about": "the S8 batch sweep (2 to 64 batches over the same data) with P-RIncHUSP against the rescan ablation, on the four data sets of S8; the rescan's work per batch grows with the occurrences accumulated so far, the tail-only update's does not"
     }
   }
 }

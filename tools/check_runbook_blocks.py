@@ -2,7 +2,7 @@
 """Run the two measurement-machine blocks of a runbook verbatim under PowerShell, with fake tools, on throw-away
 git repositories, and check what they do.
 
-    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan]
+    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan|s8r]
 
 The main block is the one whose header (within six lines above its "& {") names E2R; the follow-up block is the
 one whose header names E2G; the pinned resume block is the one whose header names the pinned code "src a7bc247"; the reserve block is the one
@@ -705,12 +705,63 @@ def check_rescan_block(block, report, base, check):
     check(any("STOPPED at fifa setup" in l for l in log) and not calls, "%s E: running java stops it" % tag)
 
 
+def check_s8r_block(block, report, base, check):
+    """The many-batch rescan block: merge heap-guard-live, compile, the tests once on the merged code, then SUITE-S8R."""
+    tag = "s8r"
+
+    def fresh(name):
+        T = base / name
+        if T.exists():
+            shutil.rmtree(T)
+        T.mkdir(parents=True)
+        seed_repos(T, report, followup=False)
+        seed = T / "seed"
+        git("switch", "-q", "-c", "heap-guard-live", cwd=seed)
+        (seed / "experiments/campaign_9950x_renumber.json").write_text('{"experiments": {"SUITE-S5R": {}, "SUITE-S8R": {}}}\n')
+        (seed / "src/main/java/A.java").write_text("class A { boolean s8r; }\n")
+        git("add", "-A", cwd=seed)
+        git("-c", "user.name=S", "-c", "user.email=s@x", "commit", "-q", "-m", "s8r", cwd=seed)
+        git("push", "-q", "--force", str(T / "remote.git"), "heap-guard-live", cwd=seed)
+        c = T / "work" / "parallel-regular-incremental-husp"
+        git("clone", "-q", "-b", "revision-apin", str(T / "remote.git"), str(c))
+        for d in (c, T / "rs"):
+            git("config", "user.name", "Test Operator", cwd=d)
+            git("config", "user.email", "operator@example.org", cwd=d)
+        (c / "results/9950x").mkdir(parents=True)
+        (c / "results/9950x/cells.tsv").write_text("key\nE2C|x\n")
+        (c / "out").mkdir()
+        (c / "out/tests_ok.txt").write_text("key of the code before the merge\n")
+        git("add", "-A", cwd=c)
+        git("commit", "-q", "-m", "campaign results", cwd=c)
+        return T, c
+
+    cell = "py tools/campaign.py --config experiments/campaign_9950x_renumber.json run --exp SUITE-S8R"
+    T, c = fresh(tag + "_A")
+    r, calls, log = run_block(T, block, reserve_subs(T), {})
+    order = [l for l in calls if "campaign.py" in l or "run_tests.py" in l]
+    check(order == ["py tools/run_tests.py ", cell], "%s A: the tests, then the S8R cells %s" % (tag, order))
+    check(ok_git("merge-base", "--is-ancestor", "origin/heap-guard-live", "HEAD", cwd=c), "%s A: heap-guard-live merged" % tag)
+    check(any("s8r finished" in l for l in log) and not any("STOPPED" in l for l in log) and AWAKE_OK in r.stdout,
+          "%s A: finished, keep-awake set then released" % tag)
+    check(git("status", "--porcelain", "--untracked-files=no", cwd=c, check=False) == "", "%s A: tracked tree clean" % tag)
+    r, calls, log = run_block(T, block, reserve_subs(T), {})
+    check(any("s8r tests: passed before" in l for l in log) and not any("run_tests" in l for l in calls) and cell in calls
+          and not any("STOPPED" in l for l in log), "%s B: second paste skips the tests and runs the cells (campaign.py skips done cells)" % tag)
+    T, c = fresh(tag + "_C")
+    r, calls, log = run_block(T, block, reserve_subs(T), {"FAIL_TESTS": "1"})
+    check(any("STOPPED at s8r tests" in l for l in log) and cell not in calls and AWAKE_OK in r.stdout,
+          "%s C: failing tests stop before any cell, keep-awake released" % tag)
+    T, c = fresh(tag + "_D")
+    r, calls, log = run_block(T, block, reserve_subs(T), {"FAKE_JAVA": "1"})
+    check(any("STOPPED at s8r setup" in l for l in log) and not calls, "%s D: running java stops it" % tag)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("runbook")
     ap.add_argument("report")
     ap.add_argument("scratch")
-    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan"))
+    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan", "s8r"))
     args = ap.parse_args(argv)
     lines = Path(args.runbook).read_text(encoding="utf-8").splitlines()
     base = Path(args.scratch).resolve()
@@ -742,6 +793,8 @@ def main(argv=None):
         check_replacement_block(find_block(lines, "replacement: "), Path(args.report), base, check)
     if args.only in (None, "rescan"):
         check_rescan_block(find_block(lines, "SUITE-S5R"), Path(args.report), base, check)
+    if args.only in (None, "s8r"):
+        check_s8r_block(find_block(lines, "SUITE-S8R"), Path(args.report), base, check)
     if args.only in (None, "renumber"):
         check_reserve_block(find_block(lines, "renumber: C8T1"), Path(args.report), base, check, RENUMBER_SPEC)
     bad = [w for ok, w in results if not ok]
