@@ -169,6 +169,17 @@ RENUMBER = [
     ("defect: comparison skips the translation back", "C8T1S5I8N5K", "0.001", "2827", "notranslate", "fail"),
 ]
 
+# (name, dataset, delta, B, fault, expected) for test.RescanCheck: "pass" = rescanning each pattern's full occurrence list
+# gives the same tracked state and the same answers as the tail-only update, over patterns that occur after seeding;
+# "fail" = fault 20 (a new occurrence dropped from a list) or fault 21 (the seed lists miss the first chunk) is caught.
+RESCAN = [
+    ("rescan ablation: same state on SIGN", "SIGN", "0.005", "21", "", "pass"),
+    ("rescan ablation: same state on LEVIATHAN", "LEVIATHAN", "0.005", "175", "", "pass"),
+    ("rescan ablation: same state on BIBLE", "BIBLE", "0.005", "1091", "", "pass"),
+    ("defect 20: the rescan drops a new occurrence", "SIGN", "0.005", "21", "20", "fail"),
+    ("defect 21: the seed lists miss the first chunk", "SIGN", "0.005", "21", "21", "fail"),
+]
+
 HEAP_VALVE = [
     ("heap valve: raw and live modes on garbage and on live data", [], "pass"),
     ("defect: live heap valve skips its collection", ["-Dheapvalve.fault=1"], "fail"),
@@ -388,6 +399,26 @@ def main(argv=None):
             ok = p.returncode != 0 and (df > 0 or ex > 0)
         detail = "patterns %d vs %d, equal %d, differing %d, extra %d, renumbered %s, expected %s (%.0f s)" % (
             nw, ng, eq, df, ex, renum, expected, secs)
+        results.append((name, ok, detail))
+        print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
+    for name, ds, delta, b, fault, expected in RESCAN:
+        if args.only and args.only not in name:
+            continue
+        p, secs = run(["java", "-Xmx8g", "-Xss4m", "-cp", "out", "test.RescanCheck", "datasets/%s_seq.txt" % ds,
+                       "datasets/%s_eui.txt" % ds, delta, b, "4"] + ([fault] if fault else []))
+        m = re.search(r"tracked (\d+) \(tail-only\) vs (\d+) \(rescan\); equal (\d+), differing (\d+), extra (\d+);"
+                      r" occurring after seeding (\d+); answers (\d+) vs (\d+), equal (\d+), differing (\d+)", p.stdout)
+        if not m:
+            results.append((name, False, "no summary line; exit %d; %s" % (p.returncode, (p.stderr or p.stdout)[-300:])))
+            print("%-70s FAILED (no summary)" % name, flush=True)
+            continue
+        t0, t1, eq, df, ex, mv, a0, a1, aeq, adf = map(int, m.groups())
+        if expected == "pass":
+            ok = p.returncode == 0 and t0 > 0 and mv > 0 and eq == t0 == t1 and df == ex == adf == 0 and aeq == a0 == a1
+        else:
+            ok = p.returncode != 0 and (df > 0 or ex > 0 or adf > 0)
+        detail = "tracked %d vs %d, equal %d, differing %d, extra %d, occurring after seeding %d, answers %d vs %d, differing %d," \
+                 " expected %s (%.0f s)" % (t0, t1, eq, df, ex, mv, a0, a1, adf, expected, secs)
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
     return report(results)

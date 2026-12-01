@@ -2,7 +2,7 @@
 """Run the two measurement-machine blocks of a runbook verbatim under PowerShell, with fake tools, on throw-away
 git repositories, and check what they do.
 
-    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement]
+    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan]
 
 The main block is the one whose header (within six lines above its "& {") names E2R; the follow-up block is the
 one whose header names E2G; the pinned resume block is the one whose header names the pinned code "src a7bc247"; the reserve block is the one
@@ -25,6 +25,7 @@ index lock, an unreachable remote. Exit status 1 when a check fails. Needs pwsh 
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -64,6 +65,11 @@ function py {
     '*campaign.py' {
       if ($rest -contains 'lock') { New-Item -ItemType Directory -Force results/9950x | Out-Null; if (-not (Test-Path results/9950x/ENV_LOCK.json)) { Set-Content results/9950x/ENV_LOCK.json '{}' } }
       if ($rest -contains 'run' -and $rest -contains $env:FAIL_EXP) { $code = 1 }
+      elseif ($rest -contains 'run' -and $rest -contains 'E2C-FIFA-RN') {
+        New-Item -ItemType Directory -Force results/9950x | Out-Null
+        Add-Content results/9950x/cells.tsv ("E2C-FIFA-RN|FIFA|S3|bud3rbw-sgc,remine-nogc,bud3rbw|t16|r2`tE2C-FIFA-RN`tFIFA`tS3")
+        git add -f results/9950x/cells.tsv; git commit -q -m "Campaign cell"
+      }
     }
     '*summarize_campaign.py' {
       New-Item -ItemType Directory -Force results/9950x | Out-Null
@@ -612,12 +618,99 @@ def check_replacement_block(block, report, base, check):
     check(any("STOPPED at replacement setup" in l for l in log) and not calls, "%s E: running java stops it" % tag)
 
 
+def check_rescan_block(block, report, base, check):
+    """The FIFA-and-rescan block: phase A merges one pinned commit (cell tables only) and runs E2C-FIFA-RN on code whose five
+    hashed files equal the reference commit; phase B merges heap-guard-live, runs the tests once and then SUITE-S5R."""
+    tag = "rescan"
+    hashed = "src/main/java/algorithms/AlgoPRIncHUSP.java"
+    m = re.search(r'\$x1 = "([^"]+)"', block)
+    ref = re.search(r"git diff --quiet (\S+) HEAD --", block)
+    if not m or not ref:
+        check(False, "%s: block has no pinned commit line or no code check" % tag)
+        return
+
+    def fresh(name, x1_changes_code=False):
+        T = base / name
+        if T.exists():
+            shutil.rmtree(T)
+        T.mkdir(parents=True)
+        seed_repos(T, report, followup=False)
+        seed = T / "seed"
+        for f in re.search(r"git diff --quiet \S+ HEAD -- (.+)", block).group(1).split():
+            (seed / f).parent.mkdir(parents=True, exist_ok=True)
+            (seed / f).write_text("class X {}\n")
+        git("add", "-A", cwd=seed)
+        git("-c", "user.name=S", "-c", "user.email=s@x", "commit", "-q", "-m", "reference code", cwd=seed)
+        base_sha = git("rev-parse", "HEAD", cwd=seed)
+        git("switch", "-q", "-c", "heap-guard-live", cwd=seed)
+        (seed / "experiments/campaign_9950x_clock.json").write_text('{"experiments": {"E2C": {}, "E2C-FIFA-RN": {}}}\n')
+        (seed / "experiments/campaign_9950x_renumber.json").write_text('{"experiments": {"SUITE-RN": {}, "SUITE-S5R": {}}}\n')
+        if x1_changes_code:
+            (seed / hashed).write_text("class AlgoPRIncHUSP { int changed; }\n")
+        git("add", "-A", cwd=seed)
+        git("-c", "user.name=S", "-c", "user.email=s@x", "commit", "-q", "-m", "cell tables", cwd=seed)
+        x1 = git("rev-parse", "HEAD", cwd=seed)
+        (seed / hashed).write_text("class AlgoPRIncHUSP { boolean rescan; }\n")
+        (seed / "src/main/java/test").mkdir(parents=True, exist_ok=True)
+        (seed / "src/main/java/test/RescanCheck.java").write_text("public class RescanCheck {}\n")
+        (seed / "tools/run_tests.py").write_text("# rescan cases\n")
+        git("add", "-A", cwd=seed)
+        git("-c", "user.name=S", "-c", "user.email=s@x", "commit", "-q", "-m", "rescan code", cwd=seed)
+        git("push", "-q", "--force", str(T / "remote.git"), "revision-apin", "heap-guard-live", cwd=seed)
+        c = T / "work" / "parallel-regular-incremental-husp"
+        git("clone", "-q", "-b", "revision-apin", str(T / "remote.git"), str(c))
+        for d in (c, T / "rs"):
+            git("config", "user.name", "Test Operator", cwd=d)
+            git("config", "user.email", "operator@example.org", cwd=d)
+        (c / "results/9950x").mkdir(parents=True)
+        (c / "results/9950x/cells.tsv").write_text("key\nE2C|x\n")
+        (c / "out").mkdir()
+        (c / "out/tests_ok.txt").write_text("key of the code before the merge\n")
+        git("add", "-A", cwd=c)
+        git("commit", "-q", "-m", "campaign results", cwd=c)
+        return T, c, base_sha, x1
+
+    def subs(T, base_sha, x1):
+        return reserve_subs(T) + [(m.group(0), '$x1 = "%s"' % x1), ("git diff --quiet %s HEAD --" % ref.group(1),
+                                                                   "git diff --quiet %s HEAD --" % base_sha)]
+
+    fifa = "py tools/campaign.py --config experiments/campaign_9950x_clock.json run --exp E2C-FIFA-RN"
+    s5r = "py tools/campaign.py --config experiments/campaign_9950x_renumber.json run --exp SUITE-S5R"
+    T, c, b0, x1 = fresh(tag + "_A")
+    r, calls, log = run_block(T, block, subs(T, b0, x1), {})
+    order = [l for l in calls if "campaign.py" in l or "run_tests.py" in l]
+    check(order == [fifa, "py tools/run_tests.py ", s5r], "%s A: FIFA cells, then the tests, then the S5 cells %s" % (tag, order))
+    fifa_at = next((i for i, l in enumerate(calls) if l == fifa), -1)
+    javac_before = [i for i, l in enumerate(calls) if l.startswith("javac")]
+    check(len(javac_before) == 2 and javac_before[0] < fifa_at < javac_before[1], "%s A: compiled before FIFA and again after the merge" % tag)
+    check(ok_git("merge-base", "--is-ancestor", "origin/heap-guard-live", "HEAD", cwd=c), "%s A: heap-guard-live merged at the end" % tag)
+    check(any("fifa and rescan finished" in l for l in log) and not any("STOPPED" in l for l in log) and AWAKE_OK in r.stdout,
+          "%s A: finished, keep-awake set then released" % tag)
+    check(git("status", "--porcelain", "--untracked-files=no", cwd=c, check=False) == "", "%s A: tracked tree clean" % tag)
+    r, calls, log = run_block(T, block, subs(T, b0, x1), {})
+    check(any("campaign fifa: done before, skipped" in l for l in log) and any("tests: passed before" in l for l in log)
+          and fifa not in calls and not any("run_tests" in l for l in calls) and s5r in calls and not any("STOPPED" in l for l in log),
+          "%s B: second paste skips FIFA and the tests, runs the S5 cells again (campaign.py skips done cells)" % tag)
+    T, c, b0, x1 = fresh(tag + "_C")
+    r, calls, log = run_block(T, block, subs(T, b0, x1), {"FAIL_EXP": "E2C-FIFA-RN"})
+    check(any("STOPPED at campaign fifa" in l for l in log) and not any("run_tests" in l for l in calls) and s5r not in calls
+          and not ok_git("merge-base", "--is-ancestor", "origin/heap-guard-live", "HEAD", cwd=c) and AWAKE_OK in r.stdout,
+          "%s C: a failing FIFA cell stops before the rescan code is merged" % tag)
+    T, c, b0, x1 = fresh(tag + "_D", x1_changes_code=True)
+    r, calls, log = run_block(T, block, subs(T, b0, x1), {})
+    check(any("STOPPED at fifa code check: the five hashed files differ" in l for l in log) and not any("campaign.py" in l for l in calls),
+          "%s D: a pinned commit whose hashed files differ from the reference stops before any cell" % tag)
+    T, c, b0, x1 = fresh(tag + "_E")
+    r, calls, log = run_block(T, block, subs(T, b0, x1), {"FAKE_JAVA": "1"})
+    check(any("STOPPED at fifa setup" in l for l in log) and not calls, "%s E: running java stops it" % tag)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("runbook")
     ap.add_argument("report")
     ap.add_argument("scratch")
-    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement"))
+    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan"))
     args = ap.parse_args(argv)
     lines = Path(args.runbook).read_text(encoding="utf-8").splitlines()
     base = Path(args.scratch).resolve()
@@ -647,6 +740,8 @@ def main(argv=None):
         check_reserve_block(find_block(lines, "S1-S11 TR"), Path(args.report), base, check, SUITE_SPEC)
     if args.only in (None, "replacement"):
         check_replacement_block(find_block(lines, "replacement: "), Path(args.report), base, check)
+    if args.only in (None, "rescan"):
+        check_rescan_block(find_block(lines, "SUITE-S5R"), Path(args.report), base, check)
     if args.only in (None, "renumber"):
         check_reserve_block(find_block(lines, "renumber: C8T1"), Path(args.report), base, check, RENUMBER_SPEC)
     bad = [w for ok, w in results if not ok]

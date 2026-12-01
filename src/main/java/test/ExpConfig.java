@@ -495,6 +495,16 @@ public final class ExpConfig {
         return m;
     }
 
+    /** S5 ablation: the SAME proposed miner whose regularity state is recomputed from each pattern's full occurrence list
+     *  at every batch instead of the tail-only update (identical HS by construction; the delta is the cost of the lists
+     *  and the rescans). */
+    public static AlgoPRIncHUSP newProposedRescan(int threads) {
+        AlgoPRIncHUSP m = newProposed(threads);
+        m.rescanRegularity = true;
+        m.label = "P-RIncHUSP-rescan";
+        return m;
+    }
+
     /** RIncHusp baseline [Ishita2022]: FIXED-μ buffer, sequential, CORRECT utility-list. */
     public static AlgoRIncHUSP newRIncHusp(double mu) {
         AlgoRIncHUSP m = new AlgoRIncHUSP();
