@@ -253,6 +253,34 @@
         "--absolute"
       ],
       "about": "check run: S1 of the other datasets under the renumbering loader, compared with the SUITE cells"
+    },
+    "SUITE-S5R": {
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S5"
+        ],
+        [
+          "LEVIATHAN",
+          "S5"
+        ],
+        [
+          "BIBLE",
+          "S5"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "limit_s": 21600,
+      "props": [
+        "-Dsuite.threads=1,2,4,8,16"
+      ],
+      "args": [
+        "--absolute"
+      ],
+      "about": "scenario S5 again, with the rescan ablation (P-RIncHUSP-rescan: each pattern's regularity recomputed from its full occurrence list at every batch) beside P-RIncHUSP, P-RIncHUSP-invidx and Fix(0.4), all in one JVM per data set, so the S5 table comes from one code version"
     }
   }
 }
