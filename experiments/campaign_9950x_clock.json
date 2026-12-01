@@ -453,6 +453,36 @@
         "-Dwarmup=true",
         "-DselectorRate=1e8"
       ]
+    },
+    "E2C-FIFA-RN": {
+      "about": "FIFA again under the load-time item renumbering (its ids are sparse: 2,990 items, ids up to 3,462); same code of the five hashed files, environment, schedules and policies as E2C; three runs, every policy once in every position",
+      "pairs": [
+        [
+          "FIFA",
+          "S1"
+        ],
+        [
+          "FIFA",
+          "S2"
+        ],
+        [
+          "FIFA",
+          "S3"
+        ]
+      ],
+      "policies": [
+        "remine-nogc",
+        "bud3rbw",
+        "bud3rbw-sgc"
+      ],
+      "reps": 3,
+      "rotate": true,
+      "oracle": "first",
+      "limit_s": 3600,
+      "props": [
+        "-Dwarmup=true",
+        "-DselectorRate=1e8"
+      ]
     }
   }
 }
