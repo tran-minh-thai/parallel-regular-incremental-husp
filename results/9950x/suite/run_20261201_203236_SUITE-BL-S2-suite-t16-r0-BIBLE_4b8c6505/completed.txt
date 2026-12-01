@@ -1,0 +1,3 @@
+BIBLE|S2-compare|A-Uniform|P-RIncHUSP|16
+BIBLE|S2-compare|A-Uniform|RIncHusp-Fix0.4|1
+BIBLE|S2-compare|A-Uniform|RIncHusp-Fix0.9|1
