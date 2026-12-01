@@ -1,0 +1,12 @@
+BIBLE|S8R-rescanscale|B=2|P-RIncHUSP|16
+BIBLE|S8R-rescanscale|B=2|P-RIncHUSP-rescan|16
+BIBLE|S8R-rescanscale|B=4|P-RIncHUSP|16
+BIBLE|S8R-rescanscale|B=4|P-RIncHUSP-rescan|16
+BIBLE|S8R-rescanscale|B=8|P-RIncHUSP|16
+BIBLE|S8R-rescanscale|B=8|P-RIncHUSP-rescan|16
+BIBLE|S8R-rescanscale|B=16|P-RIncHUSP|16
+BIBLE|S8R-rescanscale|B=16|P-RIncHUSP-rescan|16
+BIBLE|S8R-rescanscale|B=32|P-RIncHUSP|16
+BIBLE|S8R-rescanscale|B=32|P-RIncHUSP-rescan|16
+BIBLE|S8R-rescanscale|B=64|P-RIncHUSP|16
+BIBLE|S8R-rescanscale|B=64|P-RIncHUSP-rescan|16
