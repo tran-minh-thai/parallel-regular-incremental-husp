@@ -1,0 +1,16 @@
+dataset,policy,batches,schedule,fault,query,after_batch,ingest_ms,query_ms,discovery_mine_ms,rebuild_ms,seed_ms
+FIFA,bud3rbw-sgc,21,every:4,0,0,4,0,7346,7346,0,0
+FIFA,bud3rbw-sgc,21,every:4,0,1,8,103,1120,1022,96,
+FIFA,bud3rbw-sgc,21,every:4,0,2,12,13,1611,1606,4,
+FIFA,bud3rbw-sgc,21,every:4,0,3,16,8,2536,2532,3,
+FIFA,bud3rbw-sgc,21,every:4,0,4,20,7,3333,3329,3,
+FIFA,remine-nogc,21,every:4,0,0,4,0,6806,,,0
+FIFA,remine-nogc,21,every:4,0,1,8,0,7881,,,
+FIFA,remine-nogc,21,every:4,0,2,12,0,8786,,,
+FIFA,remine-nogc,21,every:4,0,3,16,0,10140,,,
+FIFA,remine-nogc,21,every:4,0,4,20,0,10816,,,
+FIFA,bud3rbw,21,every:4,0,0,4,0,6860,6860,0,0
+FIFA,bud3rbw,21,every:4,0,1,8,13,892,871,19,
+FIFA,bud3rbw,21,every:4,0,2,12,5,1592,1588,3,
+FIFA,bud3rbw,21,every:4,0,3,16,5,2519,2514,3,
+FIFA,bud3rbw,21,every:4,0,4,20,5,3277,3273,3,
