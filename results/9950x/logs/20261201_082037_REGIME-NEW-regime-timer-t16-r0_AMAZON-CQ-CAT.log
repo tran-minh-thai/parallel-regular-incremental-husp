@@ -1,0 +1,8 @@
+# java -Xmx32g -Xss4m -Dthreads=16 -cp out test.RemineTimer datasets/AMAZON-CQ-CAT_seq.txt datasets/AMAZON-CQ-CAT_eui.txt 6849 0.001 3
+# commit 83a16a73397e5bb406ab7a70f82e95a4a589d189
+AMAZON-CQ-CAT N=82186 B=6849 delta=0.001 threads=16 runs=3
+warm-up ms=3647 patterns=2630
+run 1 ms=3293 patterns=2630
+run 2 ms=3109 patterns=2630
+run 3 ms=3026 patterns=2630
+median ms=3109 patterns=2630
