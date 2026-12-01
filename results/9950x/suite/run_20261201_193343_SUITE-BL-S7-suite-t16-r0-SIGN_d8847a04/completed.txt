@@ -1,0 +1,6 @@
+SIGN|S7-rhosweep|r=0.0150|P-RIncHUSP|16
+SIGN|S7-rhosweep|r=0.0150|RIncHusp-Fix0.4|1
+SIGN|S7-rhosweep|r=0.0300|P-RIncHUSP|16
+SIGN|S7-rhosweep|r=0.0300|RIncHusp-Fix0.4|1
+SIGN|S7-rhosweep|r=0.0450|P-RIncHUSP|16
+SIGN|S7-rhosweep|r=0.0450|RIncHusp-Fix0.4|1
