@@ -1,0 +1,71 @@
+self-test: machine_info                                                ok
+self-test: campaign runner                                             ok
+self-test: heap guard summary                                          ok
+self-test: reserve check                                               ok
+self-test: reserve-budget summary                                      ok
+self-test: bound selector summary                                      ok
+self-test: window gate summary                                         ok
+self-test: seed clock summary                                          ok
+self-test: S1-S11 suite summary                                        ok
+self-test: S1-S11 suite runner                                         ok
+self-test: replacement selector                                        ok
+clean: all policies                                                    ok  compared 10155 (non-empty 9990), failing 0, aborts in mining 1469, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (1501 s)
+clean: dense co-occurrence build                                       ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 151, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (141 s)
+clean: partitioned build                                               ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 142, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (142 s)
+clean: sketch-filtered build                                           ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 141, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (141 s)
+clean: sketch with 16 counters per row                                 ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 133, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (141 s)
+clean: original hash build                                             ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 204, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (142 s)
+defect 1: discovery threshold one unit too high                        ok  compared 677 (non-empty 666), failing 28, aborts in mining 0, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (116 s)
+defect 2: anchor reset drops the raw increment                         ok  compared 677 (non-empty 666), failing 260, aborts in mining 0, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (117 s)
+defect 3: fresh candidates rebuilt from the increment only             ok  compared 677 (non-empty 666), failing 403, aborts in mining 0, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (116 s)
+defect 4: half-built candidates left in the tracked set                ok  compared 1354 (non-empty 1332), failing 9, aborts in mining 0, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (175 s)
+defect 5: aborted discovery skips the fallback re-mine                 ok  compared 2708 (non-empty 2664), failing 407, aborts in mining 138, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (25 s)
+defect 6: aborted discovery keeps candidates mid-rebuild               ok  compared 1354 (non-empty 1332), failing 4, aborts in mining 0, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (176 s)
+clean: hook-only aborts, bud and bud2                                  ok  compared 1354 (non-empty 1332), failing 0, aborts in mining 0, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (174 s)
+defect 7: backoff answers from the stale set                           ok  compared 2708 (non-empty 2664), failing 436, aborts in mining 126, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (24 s)
+defect 8: whole-database index misses the last sequence                ok  compared 1354 (non-empty 1332), failing 336, aborts in mining 56, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (122 s)
+defect: dense build stores s-pairs backward                            ok  compared 3385 (non-empty 3330), failing 423, aborts in mining 119, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (141 s)
+defect: partitioned build loses a partition                            ok  compared 3385 (non-empty 3330), failing 2626, aborts in mining 57, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (135 s)
+defect: sketch estimate below the true value                           ok  compared 3385 (non-empty 3330), failing 552, aborts in mining 101, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (138 s)
+clean: seed fused into the first query (bud3fs)                        ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 276, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (144 s)
+defect 9: fused seed loses the batches before the first query          ok  compared 2708 (non-empty 2664), failing 2684, aborts in mining 224, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (30 s)
+clean: reserve gate (bud3rs), premium 0.1, 0 and 1e9                   ok  compared 4739 (non-empty 4662), failing 0, aborts in mining 261, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (142 s)
+defect 10: a refused attempt answers from the stale set                ok  compared 1354 (non-empty 1332), failing 398, aborts in mining 91, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (10 s)
+clean: reserve budget (bud3rb), premium 0.1, 0 and 1e9                 ok  compared 4739 (non-empty 4662), failing 0, aborts in mining 172, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (136 s)
+defect 10 under bud3rb: a refused attempt answers from the stale set   ok  compared 1354 (non-empty 1332), failing 491, aborts in mining 29, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected some (4 s)
+clean: bound selector (bud3rbx) skipping wherever a bound applies      ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 47, bound skips 403, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero+skips (126 s)
+clean: bound selector (bud3rbx) never skipping at a positive budget    ok  compared 2708 (non-empty 2664), failing 0, aborts in mining 80, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero+noskips (125 s)
+clean: window gate (bud3rbw) skipping wherever a bound applies         ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 49, bound skips 401, gated 828, cross-checked 828/1157, disagreeing 0, resets while paused 85, expected zero+gate (126 s)
+clean: window gate (bud3rbw) never skipping at a positive budget       ok  compared 2708 (non-empty 2664), failing 0, aborts in mining 82, bound skips 0, gated 637, cross-checked 637/921, disagreeing 0, resets while paused 83, expected zero+gate+noskips (125 s)
+defect 17: the anchor reset leaves the selector bookkeeping paused     ok  exit 1, bud3rbw guard thrown, expected throws (2 s)
+clean: heap guard judged on the live heap (bud3live)                   ok  compared 3385 (non-empty 3330), failing 0, aborts in mining 129, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero (140 s)
+clean: heap guard breached at every attempt, bud3 and bud3live         ok  compared 2031 (non-empty 1998), failing 0, aborts in mining 490, bound skips 0, gated 0, cross-checked 0/0, disagreeing 0, resets while paused 0, expected zero+aborts (131 s)
+reserve: probe on SIGN, then the reserve check                         ok  probe compared 30 failing 0; reserve check 28 queries, 0 problems; 5 aborts, 14 refusals, 0 capped, 0 bounded, 0 gated by window, expected pass (23 s)
+defect 11: an aborted attempt is not charged to the reserve            ok  probe compared 30 failing 0; reserve check 28 queries, 9 problems; 8 aborts, 1 refusals, 0 capped, 0 bounded, 0 gated by window, expected fail (24 s)
+reserve budget (bud3rb): probe on SIGN, then the reserve check         ok  probe compared 15 failing 0; reserve check 14 queries, 0 problems; 3 aborts, 7 refusals, 2 capped, 0 bounded, 0 gated by window, expected pass (11 s)
+defect 12: the bud3rb budget ignores the reserve                       ok  probe compared 15 failing 0; reserve check 14 queries, 4 problems; 3 aborts, 7 refusals, 0 capped, 0 bounded, 0 gated by window, expected fail (11 s)
+defect 13: the bud3rb deadline keeps the full budget                   ok  probe compared 15 failing 0; reserve check 14 queries, 2 problems; 3 aborts, 7 refusals, 2 capped, 0 bounded, 0 gated by window, expected fail (11 s)
+bound selector (bud3rbx): probe on SIGN, then the reserve check        ok  probe compared 15 failing 0; reserve check 14 queries, 0 problems; 1 aborts, 11 refusals, 0 capped, 1 bounded, 0 gated by window, expected pass (11 s)
+defect 14: the bound selector never skips                              ok  probe compared 15 failing 0; reserve check 14 queries, 1 problems; 1 aborts, 13 refusals, 0 capped, 0 bounded, 0 gated by window, expected fail (11 s)
+defect 16: a bound skip is charged to the reserve                      ok  probe compared 15 failing 0; reserve check 14 queries, 3 problems; 0 aborts, 13 refusals, 0 capped, 1 bounded, 0 gated by window, expected fail (11 s)
+window gate (bud3rbw): probe on SIGN, then the reserve and gate check  ok  probe compared 15 failing 0; reserve check 14 queries, 0 problems; 1 aborts, 11 refusals, 0 capped, 1 bounded, 12 gated by window, expected pass (11 s)
+heavy-sequence bound: brute force per sequence and discovery engine per window ok  sequences 2935 (violations 0), windows 186 (violations 0, form a 146, form b 40), expected pass (0 s)
+defect 15: the heavy-sequence bound ignores repeated items             ok  sequences 2935 (violations 321), windows 186 (violations 0, form a 146, form b 40), expected fail (0 s)
+window gate: closed only where no bound exists, boundary n = 2B - 1    ok  windows 4000, violations 0, closed 1512, open with a bound 1515, boundary 1000 (form b 835), closed with a bound 0, expected pass (0 s)
+defect 18: the window gate closes one sequence early                   ok  windows 4000, violations 1294, closed 3341, open with a bound 221, boundary 1000 (form b 835), closed with a bound 0, expected fail (0 s)
+seed clock: no collection in the fused seed, -sgc control keeps it     ok  probe compared 45 failing 0; reserve check 28 queries, 0 problems; F collections 0; q0 nodes F 290672, seed 303688, control 303688, expected pass (15 s)
+defect 19: the fused seed collects garbage inside its clock            ok  probe compared 45 failing 0; reserve check 28 queries, 1 problems; F collections 0; q0 nodes F 290672, seed 303688, control 303688, expected fail (15 s)
+heap valve: raw and live modes on garbage and on live data             ok  tested 4 of 4, failing 0, expected pass (0 s)
+defect: live heap valve skips its collection                           ok  tested 4 of 4, failing 2, expected fail (0 s)
+defect: live heap valve never re-reads after collecting                ok  tested 4 of 4, failing 1, expected fail (0 s)
+item renumbering: same patterns on SIGN                                ok  patterns 820 vs 820, equal 820, differing 0, extra 0, renumbered True, expected pass (1 s)
+item renumbering: same patterns on C8T1S5I8N5K                         ok  patterns 5612 vs 5612, equal 5612, differing 0, extra 0, renumbered True, expected pass (2 s)
+defect: renumbering merges two items                                   ok  patterns 820 vs 954, equal 689, differing 131, extra 139, renumbered True, expected fail (1 s)
+defect: comparison skips the translation back                          ok  patterns 5612 vs 5612, equal 0, differing 5612, extra 5612, renumbered True, expected fail (2 s)
+rescan ablation: same state on SIGN                                    ok  tracked 816 vs 816, equal 816, differing 0, extra 0, occurring after seeding 816, answers 820 vs 820, differing 0, expected pass (1 s)
+rescan ablation: same state on LEVIATHAN                               ok  tracked 2351 vs 2351, equal 2351, differing 0, extra 0, occurring after seeding 2351, answers 3340 vs 3340, differing 0, expected pass (4 s)
+rescan ablation: same state on BIBLE                                   ok  tracked 2386 vs 2386, equal 2386, differing 0, extra 0, occurring after seeding 2386, answers 2141 vs 2141, differing 0, expected pass (7 s)
+defect 20: the rescan drops a new occurrence                           ok  tracked 816 vs 523, equal 0, differing 816, extra 0, occurring after seeding 816, answers 820 vs 820, differing 248, expected fail (1 s)
+defect 21: the seed lists miss the first chunk                         ok  tracked 816 vs 784, equal 664, differing 152, extra 0, occurring after seeding 816, answers 820 vs 820, differing 117, expected fail (1 s)
+
+69/69 tests as expected
