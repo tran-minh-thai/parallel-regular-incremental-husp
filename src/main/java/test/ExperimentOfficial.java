@@ -42,7 +42,8 @@ import java.util.function.Supplier;
  *   <li><b>S3</b>: parallel invariance: pattern count and recall must not change with the thread
  *       count. Checked from the S1 runs rather than measured separately.</li>
  *   <li><b>S4</b>: robustness across the four batch distributions.</li>
- *   <li><b>S5</b>: maintenance strategy: content-driven against the per-pattern inverted index, on
+ *   <li><b>S5</b>: maintenance strategy: content-driven against the per-pattern inverted index and against
+ *       rescanning each pattern's full occurrence list at every batch, on
  *       a fine batch schedule. Both return the same patterns, so the gap is maintenance cost alone.</li>
  *   <li><b>S6</b>: sensitivity to the utility threshold delta.</li>
  *   <li><b>S7</b>: sensitivity to the regularity threshold rho, including the approximate variant,
@@ -381,6 +382,8 @@ public class ExperimentOfficial {
                     () -> ExpConfig.newProposed(cores), cores, bF, minUtilRatio, maxRegRatio, oracle);
             benchmark("S5-finebatch", "F-Fine16", "P-RIncHUSP-invidx", "invidx",
                     () -> ExpConfig.newProposedInvindex(cores), cores, bF, minUtilRatio, maxRegRatio, oracle);
+            benchmark("S5-finebatch", "F-Fine16", "P-RIncHUSP-rescan", "rescan",
+                    () -> ExpConfig.newProposedRescan(cores), cores, bF, minUtilRatio, maxRegRatio, oracle);
             benchmark("S5-finebatch", "F-Fine16", "RIncHusp-Fix0.4", "0.40",
                     () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, bF, minUtilRatio, maxRegRatio, oracle);
         }

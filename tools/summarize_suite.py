@@ -28,7 +28,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXACT = {"P-RIncHUSP", "P-RIncHUSP-seq", "P-RIncHUSP-invidx", "P-RIncHUSP[reg,disc]", "P-RIncHUSP[-,disc]",
+EXACT = {"P-RIncHUSP", "P-RIncHUSP-seq", "P-RIncHUSP-invidx", "P-RIncHUSP-rescan", "P-RIncHUSP[reg,disc]", "P-RIncHUSP[-,disc]",
          "ParRemine", "Remine-static"}
 
 

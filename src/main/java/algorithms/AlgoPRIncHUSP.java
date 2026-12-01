@@ -49,6 +49,17 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * sequence ranges. This is what the proposed miner uses.
      */
     public boolean trieMaintain = false;
+    /**
+     * Ablation of the tail-only regularity update, used with {@link #trieMaintain}: every kept pattern stores the ids of
+     * ALL sequences it occurs in, each batch appends the new ones, and the regularity state (largest inner period, last
+     * occurrence) of every pattern that occurs in the batch is recomputed by scanning its whole list, which is the update
+     * the tail-only rule avoids. The chunked trie traversal and the utility path are those of {@link #trieMaintain}, so
+     * the answer is the same and the time difference is the cost of storing and rescanning the lists. The lists of the
+     * seeded patterns are built once after seeding, by one traversal of D_old inside the seeding phase. A pattern that
+     * joins the tracked set after seeding (by discovery) carries no list, so a batch that follows such a query stops with
+     * an IllegalStateException: the ablation is meant for schedules with one query after the last batch (scenario S5).
+     */
+    public boolean rescanRegularity = false;
 
     // Discovery stats: candidates enumerated over the increment, and those admitted to the result.
     public int discCandidates = 0, discAccepted = 0;
@@ -307,7 +318,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
     @Override public String name() { return label; }
 
     /** A kept SHS/HS pattern: path (ext/item) + accumulated utility and regularity. */
-    static final class Pat {
+    static class Pat {
         final int[] ext, item;            // ext[0]=S_EXT; item[k] = k-th item
         long utility; int lastSeqId; int maxInnerPeriod;
         Pat(int[] ext, int[] item, long utility, int lastSeqId, int maxInnerPeriod) {
@@ -315,6 +326,24 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
             this.utility = utility; this.lastSeqId = lastSeqId; this.maxInnerPeriod = maxInnerPeriod;
         }
         int trueMaxPer(int n) { return lastSeqId == -1 ? Integer.MAX_VALUE : Math.max(maxInnerPeriod, n - lastSeqId); }
+    }
+
+    /** A kept pattern with its full ascending occurrence list, used only by {@link #rescanRegularity}. */
+    static final class OccPat extends Pat {
+        int[] occ = new int[4]; int occN = 0;
+        OccPat(Pat p) { super(p.ext, p.item, p.utility, p.lastSeqId, p.maxInnerPeriod); }
+        void append(int s) { if (occN == occ.length) occ = java.util.Arrays.copyOf(occ, occN * 2); occ[occN++] = s; }
+        /** Largest inner period (the first gap counted from the virtual boundary, as in maintainTrie) and the last
+         *  occurrence, recomputed from the whole list. */
+        void rescan() {
+            int maxP = 0, prev = -1;
+            for (int k = 0; k < occN; k++) {
+                int sq = occ[k], g = prev == -1 ? sq + 1 : sq - prev;
+                if (g > maxP) maxP = g;
+                prev = sq;
+            }
+            maxInnerPeriod = maxP; lastSeqId = prev;
+        }
     }
 
     /** Per-thread reusable buffers for enumeration (avoid allocation in the hot loop). */
@@ -396,6 +425,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         else staticBuild();
         pats = patsQueue.toArray(new Pat[0]);
         patsQueue.clear();
+        if (rescanRegularity) buildOccurrenceLists(data.numSequences);
         deucs.release();            // DEUCS only serves seeding; the incremental phase does not need it -> release (less residual memory)
         initialized = true;
         classify();
@@ -638,7 +668,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * re-scanning history. Each pattern is independent, so the work is parallel.
      */
     private void maintain(int lo, int hi) {
-        if (trieMaintain) { maintainTrie(lo, hi); return; }
+        if (trieMaintain) { if (rescanRegularity) maintainTrieRescan(lo, hi); else maintainTrie(lo, hi); return; }
         final Pat[] arr = pats;
         if (!useInvertedIndex) {                            // original |pats| x |Δseq| cross-product (A/B baseline)
             runParallelIndexed(arr.length, idx -> {
@@ -762,6 +792,108 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
             if (any) { p.utility += add; p.maxInnerPeriod = maxP; p.lastSeqId = newLast; }
         });
         Prof.stop("maint.mergeChunks", p2);
+    }
+
+    // =====================================================================
+    //  RESCAN ABLATION (rescanRegularity): full occurrence lists, regularity rescanned at every batch
+    // =====================================================================
+
+    /** Number of chunks for a traversal of {@code nSeq} sequences, by the rule of maintainTrie. */
+    private int chunkCount(int nSeq, int P) {
+        final int maxByMemory = (int) Math.max(1, (64L << 20) / (21L * Math.max(1, P)));
+        return Math.max(1, Math.min(nSeq, Math.min(4 * Math.max(1, numThreads), Math.max(numThreads, maxByMemory))));
+    }
+
+    /**
+     * Traverse the trie over sequences {@code [lo,hi)} in T disjoint ascending chunks (in parallel) and return, per chunk,
+     * the occurrences grouped by pattern: for chunk t, the ids of pattern pi are {@code ids[t][off[t][pi] .. off[t][pi+1])},
+     * ascending, and {@code uSum[t][pi]} is the summed max-measure utility, as in maintainTrie.
+     */
+    private void chunkOccurrences(int lo, int hi, int T, int[][] off, int[][] ids, long[][] uSum) {
+        final int nSeq = hi - lo, P = pats.length;
+        runParallelIndexed(T, t -> {
+            final int cLo = lo + (int) ((long) nSeq * t / T);
+            final int cHi = lo + (int) ((long) nSeq * (t + 1) / T);
+            final long[] us = new long[P];
+            final int[] cnt = new int[P + 1];
+            int[] pp = new int[64], ps = new int[64];
+            int m = 0;
+            final TrieWs w = trieWs.get();
+            for (int s = cLo; s < cHi; s++) {
+                traverse(s, w);
+                final IntLongHashMap best = w.best;
+                for (int sl = 0; sl < best.slotCount(); sl++) {
+                    if (!best.occupied(sl)) continue;
+                    int pi = best.keyAt(sl);
+                    us[pi] += best.valAt(sl);
+                    if (m == pp.length) { pp = java.util.Arrays.copyOf(pp, 2 * m); ps = java.util.Arrays.copyOf(ps, 2 * m); }
+                    pp[m] = pi; ps[m] = s; m++;
+                    cnt[pi + 1]++;
+                }
+            }
+            for (int i = 0; i < P; i++) cnt[i + 1] += cnt[i];
+            final int[] fill = java.util.Arrays.copyOf(cnt, P), out = new int[m];
+            for (int k = 0; k < m; k++) out[fill[pp[k]]++] = ps[k];   // stable: ids of one pattern stay ascending
+            off[t] = cnt; ids[t] = out; uSum[t] = us;
+        });
+    }
+
+    /** Give every seeded pattern its occurrence list over sequences {@code [0,n)} (inside the seeding phase). */
+    private void buildOccurrenceLists(int n) {
+        if (trieRoot == null || trieForPats != pats.length) buildTrie();
+        final int P = pats.length;
+        if (n <= 0 || P == 0) return;
+        final int T = chunkCount(n, P);
+        final int[][] off = new int[T][], ids = new int[T][];
+        final long[][] uSum = new long[T][];
+        chunkOccurrences(0, n, T, off, ids, uSum);
+        runParallelIndexed(P, pi -> {
+            OccPat op = new OccPat(pats[pi]);
+            for (int t = (FAULT == 21 ? 1 : 0); t < T; t++)          // FAULT 21: the lists miss the first chunk of D_old
+                for (int k = off[t][pi]; k < off[t][pi + 1]; k++) op.append(ids[t][k]);
+            pats[pi] = op;
+        });
+    }
+
+    /** As maintainTrie, but the regularity state of a pattern that occurs in the batch is recomputed from its whole
+     *  occurrence list after the new occurrences are appended. */
+    private void maintainTrieRescan(int lo, int hi) {
+        long[] pt = Prof.start();
+        if (trieRoot == null || trieForPats != pats.length) buildTrie();
+        Prof.stop("maint.buildTrie", pt);
+        final int nSeq = hi - lo;
+        if (nSeq <= 0) return;
+        final int P = pats.length;
+        final int T = chunkCount(nSeq, P);
+        final int[][] off = new int[T][], ids = new int[T][];
+        final long[][] uSum = new long[T][];
+        long[] p1 = Prof.start();
+        chunkOccurrences(lo, hi, T, off, ids, uSum);
+        Prof.stop("maint.chunkScan", p1);
+        long[] p2 = Prof.start();
+        runParallelIndexed(P, pi -> {
+            if (!(pats[pi] instanceof OccPat))
+                throw new IllegalStateException("rescanRegularity: a tracked pattern has no occurrence list (it joined after seeding)");
+            OccPat p = (OccPat) pats[pi];
+            long add = 0; int appended = 0;
+            for (int t = 0; t < T; t++) {
+                add += uSum[t][pi];
+                for (int k = off[t][pi]; k < off[t][pi + 1]; k++) { p.append(ids[t][k]); appended++; }
+            }
+            if (appended == 0) return;
+            if (FAULT == 20) p.occN--;                               // FAULT 20: the last new occurrence is dropped
+            p.utility += add;
+            p.rescan();
+        });
+        Prof.stop("maint.mergeChunks", p2);
+    }
+
+    /** Tracked patterns after the last batch: canonical key -> {utility, last occurrence, largest inner period}. For checks;
+     *  read it before the query, since the query's discovery changes the tracked set. */
+    public Map<String, long[]> trackedState() {
+        Map<String, long[]> out = new java.util.HashMap<>();
+        for (Pat p : pats) out.put(formatPattern(p.ext, p.item), new long[]{p.utility, p.lastSeqId, p.maxInnerPeriod});
+        return out;
     }
 
     /** Fill {@code w.best} = {patIdx -> exact max-measure utility of that pattern in sequence s}. */
@@ -1251,7 +1383,9 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * 13: with reserveCapBudget, the logged budget is capped but the deadline keeps the full budget (both caught by
      * the reserve check); 14: the bound selector never skips; 16: a skip of the bound selector is charged to the reserve
      * like an aborted attempt (both exact; caught by the reserve check); 15: {@link HeavyBound} returns 2^d with repeated
-     * items ignored (caught by the brute-force bound check).
+     * items ignored (caught by the brute-force bound check); 20: with {@link #rescanRegularity}, the last new occurrence of a
+     * pattern in a batch is dropped from its list; 21: with {@link #rescanRegularity}, the lists built after seeding miss the
+     * first chunk of D_old (both caught by test.RescanCheck).
      */
     public static int FAULT = 0;
 
