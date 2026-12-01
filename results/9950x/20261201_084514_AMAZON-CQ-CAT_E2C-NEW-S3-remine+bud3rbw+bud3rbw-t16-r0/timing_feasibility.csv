@@ -1,0 +1,16 @@
+dataset,policy,batches,schedule,fault,query,after_batch,ingest_ms,query_ms,discovery_mine_ms,rebuild_ms,seed_ms
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,0,4,0,2005,,,0
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,1,8,0,2071,,,
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,2,12,0,2367,,,
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,3,16,0,2849,,,
+AMAZON-CQ-CAT,remine-nogc,21,every:4,0,4,20,0,3185,,,
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,0,4,0,1794,1794,0,0
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,1,8,195,4212,2048,0,
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,2,12,26,2630,2455,0,
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,3,16,32,2711,2711,0,
+AMAZON-CQ-CAT,bud3rbw,21,every:4,0,4,20,11,2998,2998,0,
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,0,4,0,1815,1815,0,0
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,1,8,23,4136,1945,0,
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,2,12,22,2561,2383,0,
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,3,16,30,2704,2704,0,
+AMAZON-CQ-CAT,bud3rbw-sgc,21,every:4,0,4,20,11,3111,3111,0,
