@@ -181,12 +181,13 @@ RESCAN = [
 ]
 
 # (name, fault, expected) for test.RIncHuspExampleCheck: the RIncHusp baseline on the worked example of Ishita et al. (2022), every
-# value of Tables 4 and 7 and of the tree in Figs. 1-3, plus a synthetic seeding case; "fail" = the earlier re-implementation's two
-# deviations (no pruning after a batch; seeding at the buffer threshold) are caught.
+# value of Tables 4 and 7 and of the tree in Figs. 1-3, plus two synthetic seeding cases; "fail" = the earlier re-implementation's three
+# deviations (no pruning after a batch; seeding at the buffer threshold; the PEU bound in place of the paper's candidate condition) are caught.
 RINC_EXAMPLE = [
     ("RIncHusp baseline: the paper's worked example", "", "pass"),
     ("defect: RIncHusp keeps patterns the paper prunes", "noprune", "fail"),
     ("defect: RIncHusp seeds at the buffer threshold", "wideseed", "fail"),
+    ("defect: RIncHusp generates candidates by the PEU bound", "peubound", "fail"),
 ]
 
 HEAP_VALVE = [

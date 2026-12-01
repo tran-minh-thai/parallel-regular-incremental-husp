@@ -38,6 +38,15 @@ public class AlgoRHUSP {
      * minUtility that are regular and reach minUtility times the buffer ratio. -1 (default) reports only patterns at minUtil.
      */
     public long reportBelow = -1;
+    /**
+     * Candidate condition of RIncHusp's RHusp (Ishita et al. 2022, Definitions 20 and 21) instead of the PEU bound: a generated
+     * pattern P is a candidate, reported if it qualifies and extended, when it is regular and utility(P) + remUtility(P) reaches
+     * minUtil, where remUtility sums, over the sequences containing P, the utility after the end of P's FIRST occurrence; every
+     * item that follows P in its projection is tried as an extension. The bound is looser than PEU (the first occurrence ends
+     * earliest, so it leaves the largest remainder, and the utility is the largest over occurrences), so more patterns are
+     * generated. Off by default; used by the RIncHusp baseline to seed as the paper does.
+     */
+    public boolean paperBound = false;
 
     public Map<String, long[]> mine(List<List<int[]>> db, long minUtil, int maxReg) {
         final int numSequences = db.size();
@@ -74,7 +83,7 @@ public class AlgoRHUSP {
                                   List<List<int[]>> db, List<List<int[]>> ruDB, int numSequences,
                                   Map<String, long[]> results) {
         Map<Integer, List<int[]>> next = new TreeMap<>();   // ordered by ascending seqId (correct regularity)
-        long totalUtil = 0, totalPeu = 0;
+        long totalUtil = 0, totalPeu = 0, totalRemFirst = 0;
         int lastSeqId = -1, maxPeriod = 0;
 
         for (Map.Entry<Integer, List<int[]>> en : projected.entrySet()) {
@@ -111,6 +120,9 @@ public class AlgoRHUSP {
                 }
             }
             if (found) {
+                int firstKey = Integer.MAX_VALUE;              // earliest end position: the end of the first occurrence
+                for (int k : bestPerPos.keySet()) if (k < firstKey) firstKey = k;
+                totalRemFirst += remSeq.get(firstKey / 100000)[firstKey % 100000];
                 List<int[]> list = new ArrayList<>();
                 for (Map.Entry<Integer, long[]> p : bestPerPos.entrySet())
                     list.add(new int[]{p.getKey() / 100000, p.getKey() % 100000, (int) p.getValue()[0]});
@@ -124,6 +136,20 @@ public class AlgoRHUSP {
         if (lastSeqId == -1) return;
         maxPeriod = Math.max(maxPeriod, numSequences - lastSeqId);
 
+        if (paperBound) {                                // Definitions 20-21 of the paper, see paperBound
+            if (maxPeriod > maxReg || totalUtil + totalRemFirst < minUtil) return;
+            List<List<Integer>> newPat = new ArrayList<>();
+            for (List<Integer> ev : pattern) newPat.add(new ArrayList<>(ev));
+            if (iExt) { newPat.get(newPat.size() - 1).add(item); Collections.sort(newPat.get(newPat.size() - 1)); }
+            else { List<Integer> ne = new ArrayList<>(); ne.add(item); newPat.add(ne); }
+            if (totalUtil >= minUtil || (reportBelow >= 0 && totalUtil >= reportBelow))
+                results.put(format(newPat), new long[]{totalUtil, maxPeriod, lastSeqId});
+            for (int c : candidates(next, true,  0, db, ruDB))
+                processExtension(newPat, next, c, true,  minUtil, maxReg, db, ruDB, numSequences, results);
+            for (int c : candidates(next, false, 0, db, ruDB))
+                processExtension(newPat, next, c, false, minUtil, maxReg, db, ruDB, numSequences, results);
+            return;
+        }
         // A generated pattern below the PEU bound is not extended, but with reportBelow it may still be a semi-high pattern.
         if (maxPeriod <= maxReg && totalPeu < minUtil && reportBelow >= 0 && totalUtil >= reportBelow) {
             List<List<Integer>> newPat = new ArrayList<>();
