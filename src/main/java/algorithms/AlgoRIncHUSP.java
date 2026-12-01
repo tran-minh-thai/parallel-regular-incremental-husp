@@ -14,9 +14,17 @@ import java.util.Map;
  * (the manuscript): R/I/P = yes/yes/no, re-implementation, original is APPROXIMATE. This
  * implementation references {@code codeThamKhao/AlgoRIncHUSP.java} and {@code AlgoRIncHUSP_Adaptive.java}.
  * <p>
- * Initialize via one SEQUENTIAL static mining pass over {@code D_old} (through {@link AlgoRHUSP})
- * to build the prefix enumeration tree; each later batch only TRAVERSES EXISTING NODES of the tree
- * to accumulate utility and update regularity ({@link #updateNodes}).
+ * Follows the paper's Algorithm 1 and Sections 3.5-3.7, checked against its worked example (test.RIncHuspExampleCheck):
+ * <ul>
+ *   <li><b>Seeding:</b> one SEQUENTIAL RHusp pass over {@code D_old} at minUtility ({@link AlgoRHUSP}); the tracked set is the
+ *       regular high-utility patterns (HS) plus the regular semi-high ones (SHS, Definition 22): patterns generated in that pass
+ *       with utility at least the buffer ratio times minUtility.</li>
+ *   <li><b>Update:</b> each new sequence is matched against the tracked patterns of the prefix tree, and only tracked nodes
+ *       accumulate utility and regularity; prefix nodes that carry no pattern stay empty (Fig. 1 of the paper).</li>
+ *   <li><b>Pruning after each batch:</b> a tracked pattern stays if it is regular and its utility is at least the buffer ratio
+ *       times the new minUtility (the two conditions after Lemma 3); otherwise it is dropped, and branches without a
+ *       tracked pattern are removed (Fig. 2 drops &lt;bf&gt;).</li>
+ * </ul>
  * <p>
  * This baseline ISOLATES exactly ONE inherent defect of RIncHusp that {@link AlgoPRIncHUSP} fixes:
  * <ul>
@@ -39,6 +47,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
     private static final class Node {
         final int id;
         long utility; int maxReg = 0; int lastSeqId = -1;
+        boolean tracked;                                   // carries an HS or SHS pattern (the others are prefix nodes)
         final Map<Integer, Node> iChildren = new HashMap<>();
         final Map<Integer, Node> sChildren = new HashMap<>();
         Node(int id) { this.id = id; }
@@ -55,6 +64,10 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
      * MUST equal {@code AdaptiveBuffer.bufferFactorMin} (the initial μ of P-RIncHUSP) for a fair comparison.
      */
     public double bufferFactor = 0.4;
+
+    /** Test hook reproducing the earlier re-implementation, which the example check must catch: 1 = no pruning after a batch;
+     *  2 = seeding mines the whole space at the buffer threshold instead of minUtility. */
+    public static int FAULT = 0;
 
     /** Absolute regularity bound; 0 = relative. With a constant bound the per-batch pruning that
      *  loses patterns under the relative rule becomes sound, so this baseline's remaining loss is
@@ -81,11 +94,11 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
         this.minUtilRatio = minUtilRatio; this.maxRegRatio = maxRegRatio;
         db.addAll(dOld); numSequences = db.size();
         recomputeThresholds();
-        // Initial seeding mines statically at the BUFFER THRESHOLD θ = bufferFactor·minUtil (NOT
-        // minUtil): retains promising patterns in [θ, minUtil) so they can be promoted to HS in
-        // later batches, matching RIncHusp's buffer mechanism. Mining at minUtil would discard them.
-        long seedThreshold = (long) Math.ceil(bufferFactor * minUtil);
-        Map<String, long[]> seeds = staticMiner.mine(db, seedThreshold, maxReg);
+        // Initial seeding as in the paper: RHusp at minUtility, keeping also the generated patterns that reach the buffer
+        // threshold (the SHS list of Definition 22). Mining the whole space at the buffer threshold instead would track
+        // patterns the paper never generates.
+        staticMiner.reportBelow = (long) Math.ceil(bufferFactor * minUtil);
+        Map<String, long[]> seeds = FAULT == 2 ? staticMiner.mine(db, staticMiner.reportBelow, maxReg) : staticMiner.mine(db, minUtil, maxReg);
         for (Map.Entry<String, long[]> e : seeds.entrySet())
             // Seed the TRUE last occurrence, never a placeholder. Seeding numSequences-1 here once
             // made the first post-seed recurrence compute its gap from the END of D_old instead of
@@ -117,6 +130,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
         for (int i = 0; i < deltaD.size(); i++)
             evalSequence(deltaD.get(i), startSid + i);
 
+        if (FAULT != 1) prune(root);                    // HS' and SHS' only (the paper's two conditions)
         classify();
         sampleMemory();
         return System.currentTimeMillis() - t0;
@@ -149,6 +163,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
         // apply: add max-measure utility + update regularity for each matched node
         for (Map.Entry<Node, Long> en : best.entrySet()) {
             Node n = en.getKey();
+            if (!n.tracked) continue;                      // prefix nodes carry no pattern state
             n.utility += en.getValue();
             int period = (n.lastSeqId == -1) ? (seqId + 1) : (seqId - n.lastSeqId);
             if (period > n.maxReg) n.maxReg = period;
@@ -189,7 +204,34 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
             Map<Integer, Node> ch = (step[0] == PatternTree.I_EXT) ? cur.iChildren : cur.sChildren;
             cur = ch.computeIfAbsent(step[1], k -> newNode());
         }
-        cur.utility = util; cur.maxReg = reg; cur.lastSeqId = lastSeqId;
+        cur.utility = util; cur.maxReg = reg; cur.lastSeqId = lastSeqId; cur.tracked = true;
+    }
+
+    /** Drop every tracked pattern that is irregular or below the buffer threshold, then remove branches without a tracked
+     *  pattern. Returns whether the subtree of {@code n} still holds a tracked pattern. */
+    private boolean prune(Node n) {
+        long keep = (long) Math.ceil(bufferFactor * minUtil);   // utilities are integers: u >= x iff u >= ceil(x)
+        if (n.tracked) {
+            int trueMaxReg = Math.max(n.maxReg, numSequences - n.lastSeqId);
+            if (trueMaxReg > maxReg || n.utility < keep) { n.tracked = false; n.utility = 0; n.maxReg = 0; n.lastSeqId = -1; }
+        }
+        boolean any = n.tracked;
+        for (java.util.Iterator<Node> it = n.sChildren.values().iterator(); it.hasNext(); ) if (prune(it.next())) any = true; else it.remove();
+        for (java.util.Iterator<Node> it = n.iChildren.values().iterator(); it.hasNext(); ) if (prune(it.next())) any = true; else it.remove();
+        return any;
+    }
+
+    /** Tracked patterns (HS and SHS): pattern -> {utility, regularity at the current size, last sequence (0-based)}. */
+    public Map<String, long[]> trackedPatterns() {
+        Map<String, long[]> out = new HashMap<>();
+        collect(root, new ArrayList<>(), out);
+        return out;
+    }
+
+    private void collect(Node n, List<int[]> path, Map<String, long[]> out) {
+        if (n.tracked) out.put(pathStr(path), new long[]{n.utility, Math.max(n.maxReg, numSequences - n.lastSeqId), n.lastSeqId});
+        for (Map.Entry<Integer, Node> e : n.sChildren.entrySet()) { path.add(new int[]{PatternTree.S_EXT, e.getKey()}); collect(e.getValue(), path, out); path.remove(path.size() - 1); }
+        for (Map.Entry<Integer, Node> e : n.iChildren.entrySet()) { path.add(new int[]{PatternTree.I_EXT, e.getKey()}); collect(e.getValue(), path, out); path.remove(path.size() - 1); }
     }
 
     private void classify() {
@@ -198,7 +240,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
     }
 
     private void dfsClassify(Node n, List<int[]> path) {
-        if (!path.isEmpty()) {
+        if (!path.isEmpty() && n.tracked) {
             int finalPer = (n.lastSeqId == -1) ? numSequences : (numSequences - n.lastSeqId);
             int trueMaxReg = Math.max(n.maxReg, finalPer);
             if (trueMaxReg <= maxReg) {

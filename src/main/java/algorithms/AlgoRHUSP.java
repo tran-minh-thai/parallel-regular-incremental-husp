@@ -31,6 +31,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class AlgoRHUSP {
 
     public boolean parallel = true;
+    /**
+     * When at least 0, a generated pattern that is regular and has utility at least this value is also reported, even when its
+     * utility (or its PEU bound) is below {@code minUtil}; exploration is still pruned at {@code minUtil}. This reproduces the
+     * semi-high-utility list of RIncHusp (Ishita et al. 2022, Definition 22): the patterns generated while mining at
+     * minUtility that are regular and reach minUtility times the buffer ratio. -1 (default) reports only patterns at minUtil.
+     */
+    public long reportBelow = -1;
 
     public Map<String, long[]> mine(List<List<int[]>> db, long minUtil, int maxReg) {
         final int numSequences = db.size();
@@ -117,6 +124,15 @@ public class AlgoRHUSP {
         if (lastSeqId == -1) return;
         maxPeriod = Math.max(maxPeriod, numSequences - lastSeqId);
 
+        // A generated pattern below the PEU bound is not extended, but with reportBelow it may still be a semi-high pattern.
+        if (maxPeriod <= maxReg && totalPeu < minUtil && reportBelow >= 0 && totalUtil >= reportBelow) {
+            List<List<Integer>> newPat = new ArrayList<>();
+            for (List<Integer> ev : pattern) newPat.add(new ArrayList<>(ev));
+            if (iExt) { newPat.get(newPat.size() - 1).add(item); Collections.sort(newPat.get(newPat.size() - 1)); }
+            else { List<Integer> ne = new ArrayList<>(); ne.add(item); newPat.add(ne); }
+            results.put(format(newPat), new long[]{totalUtil, maxPeriod, lastSeqId});
+            return;
+        }
         // Prune: recurse/store only when REGULAR and the PEU bound ≥ minUtil (totalPeu is the exact upper bound).
         if (maxPeriod <= maxReg && totalPeu >= minUtil) {
             List<List<Integer>> newPat = new ArrayList<>();
@@ -129,7 +145,8 @@ public class AlgoRHUSP {
             // spanning the seed boundary from a SUM of two components into their MAX, understating
             // periods and letting patterns past the bound -- the false positives that recall, which
             // only looks at the intersection, can never show.
-            if (totalUtil >= minUtil) results.put(format(newPat), new long[]{totalUtil, maxPeriod, lastSeqId});
+            if (totalUtil >= minUtil || (reportBelow >= 0 && totalUtil >= reportBelow))
+                results.put(format(newPat), new long[]{totalUtil, maxPeriod, lastSeqId});
 
             for (int c : candidates(next, true,  minUtil, db, ruDB))
                 processExtension(newPat, next, c, true,  minUtil, maxReg, db, ruDB, numSequences, results);

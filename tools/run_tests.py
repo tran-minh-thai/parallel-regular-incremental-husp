@@ -180,6 +180,15 @@ RESCAN = [
     ("defect 21: the seed lists miss the first chunk", "SIGN", "0.005", "21", "21", "fail"),
 ]
 
+# (name, fault, expected) for test.RIncHuspExampleCheck: the RIncHusp baseline on the worked example of Ishita et al. (2022), every
+# value of Tables 4 and 7 and of the tree in Figs. 1-3, plus a synthetic seeding case; "fail" = the earlier re-implementation's two
+# deviations (no pruning after a batch; seeding at the buffer threshold) are caught.
+RINC_EXAMPLE = [
+    ("RIncHusp baseline: the paper's worked example", "", "pass"),
+    ("defect: RIncHusp keeps patterns the paper prunes", "noprune", "fail"),
+    ("defect: RIncHusp seeds at the buffer threshold", "wideseed", "fail"),
+]
+
 HEAP_VALVE = [
     ("heap valve: raw and live modes on garbage and on live data", [], "pass"),
     ("defect: live heap valve skips its collection", ["-Dheapvalve.fault=1"], "fail"),
@@ -401,6 +410,21 @@ def main(argv=None):
             nw, ng, eq, df, ex, renum, expected, secs)
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
+    for name, fault, expected in RINC_EXAMPLE:
+        if args.only and args.only not in name:
+            continue
+        p, secs = run(["java", "-Xmx2g", "-cp", "out", "test.RIncHuspExampleCheck"] + ([fault] if fault else []))
+        m = re.search(r"compared (\d+) values, (\d+) mismatching", p.stdout)
+        if not m:
+            results.append((name, False, "no summary line; exit %d; %s" % (p.returncode, (p.stderr or p.stdout)[-300:])))
+            print("%-70s FAILED (no summary)" % name, flush=True)
+            continue
+        n, bad = map(int, m.groups())
+        ok = (p.returncode == 0 and n > 0 and bad == 0) if expected == "pass" else (p.returncode != 0 and bad > 0)
+        detail = "compared %d values, %d mismatching, expected %s (%.0f s)" % (n, bad, expected, secs)
+        results.append((name, ok, detail))
+        print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
+
     for name, ds, delta, b, fault, expected in RESCAN:
         if args.only and args.only not in name:
             continue
