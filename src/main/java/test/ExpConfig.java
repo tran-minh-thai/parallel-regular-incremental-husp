@@ -188,6 +188,12 @@ public final class ExpConfig {
     public static boolean runS8BatchScaling = true;  // batch-count scaling against re-mining
     /** S8R: the S8 batch sweep with the tail-only update against the rescan ablation; off unless named by --scenarios. */
     public static boolean runS8Rescan = false;
+    /** SMU: the RIncHusp baseline over a range of buffer ratios on the S11 split of 16 batches; off unless named by --scenarios. */
+    public static boolean runSMu = false;
+    public static final double[] SMU_BUFFER_RATIOS = {0.2, 0.4, 0.6, 0.8, 0.9};
+    /** -Dsuite.algos=A,B: run only the named algorithms of a scenario (the others are skipped and leave no row); unset runs all. */
+    public static final java.util.Set<String> ALGO_FILTER = System.getProperty("suite.algos", "").trim().isEmpty() ? null
+            : new java.util.HashSet<>(java.util.Arrays.asList(System.getProperty("suite.algos").trim().split("\\s*,\\s*")));
     public static boolean runS9MuSweep     = true;   // buffer factor sweep
     /**
      * S9B repeats the λ sweep under the INCREASING batch distribution instead of the uniform one.

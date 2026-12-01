@@ -48,6 +48,7 @@ import java.util.function.Supplier;
  *   <li><b>S6</b>: sensitivity to the utility threshold delta.</li>
  *   <li><b>S7</b>: sensitivity to the regularity threshold rho, including the approximate variant,
  *       whose recall falls away as rho tightens.</li>
+ *   <li><b>SMU</b> (only when named by --scenarios): the RIncHusp baseline over buffer ratios 0.2 to 0.9.</li>
  *   <li><b>S8R</b> (only when named by --scenarios): the S8 batch sweep, tail-only regularity update against the
  *       rescan ablation.</li>
  *   <li><b>S8</b>: batch-count scaling: incremental maintenance against re-mining every batch over
@@ -207,7 +208,7 @@ public class ExperimentOfficial {
         ExpConfig.runS1Scalability = ExpConfig.runS2Compare = ExpConfig.runS4Distribution = false;
         ExpConfig.runS5FineBatch = ExpConfig.runS6DeltaSweep = ExpConfig.runS7RhoSweep = false;
         ExpConfig.runS8BatchScaling = ExpConfig.runS9MuSweep = ExpConfig.runS10Exactness = false;
-        ExpConfig.runS11BatchCompare = ExpConfig.runS8Rescan = false;
+        ExpConfig.runS11BatchCompare = ExpConfig.runS8Rescan = ExpConfig.runSMu = false;
         for (String raw : list.split(",")) {
             String s = raw.trim();
             switch (s) {
@@ -219,6 +220,7 @@ public class ExperimentOfficial {
                 case "S7": ExpConfig.runS7RhoSweep = true; break;
                 case "S8": ExpConfig.runS8BatchScaling = true; break;
                 case "S8R": ExpConfig.runS8Rescan = true; break;
+                case "SMU": ExpConfig.runSMu = true; break;
                 case "S9": ExpConfig.runS9MuSweep = true; break;
                 case "S10": ExpConfig.runS10Exactness = true; break;
                 case "S11": ExpConfig.runS11BatchCompare = true; break;
@@ -453,6 +455,21 @@ public class ExperimentOfficial {
             }
         }
 
+        // ---------- SMU: the RIncHusp baseline over a range of buffer ratios (S11 split, 16 batches) ----------
+        // Answers whether another buffer ratio would change the comparison: each ratio trades tracked semi-high patterns
+        // (time, memory) against the patterns the baseline cannot recover (recall). P-RIncHUSP runs once as the reference.
+        if (ExpConfig.runSMu && ExpConfig.s6Datasets.contains(tag)) {
+            System.out.println("-- SMU RIncHusp buffer-ratio sweep (16 batches, best T=" + cores + ") --");
+            List<List<List<int[]>>> bM = ExpUtil.split(all, ExpConfig.fineRatios(16, 0.25));
+            benchmark("SMU-bufferratio", "k=16", "P-RIncHUSP", "trie",
+                    () -> ExpConfig.newProposed(cores), cores, bM, minUtilRatio, maxRegRatio, oracle);
+            for (double mu : ExpConfig.SMU_BUFFER_RATIOS) {
+                final double m = mu;
+                benchmark("SMU-bufferratio", "k=16", String.format(java.util.Locale.ROOT, "RIncHusp-mu%.2f", mu),
+                        String.format(java.util.Locale.ROOT, "%.2f", mu), () -> ExpConfig.newRIncHusp(m), 1, bM, minUtilRatio, maxRegRatio, oracle);
+            }
+        }
+
         // ---------- S9: θ₀ sweep, why μ=1 is not a tuned constant ----------
         // Two claims, one table. (a) recall is 1.0000 at EVERY μ: exactness does not depend on θ₀, exactly
         // as the partition lemma says. (b) cost moves with μ: the seed gets cheaper as θ₀ rises while
@@ -559,6 +576,10 @@ public class ExperimentOfficial {
         // the database size is never consulted -- deriving B from it would smuggle back the final-size
         // knowledge the absolute formulation exists to remove.
         ExpConfig.absoluteB = scaledAbsB(r);
+        if (ExpConfig.ALGO_FILTER != null && !ExpConfig.ALGO_FILTER.contains(algo)) {
+            System.out.printf("   [%-15s %-15s T=%-2d] SKIP (not in -Dsuite.algos)%n", scenario, algo, threads);
+            return Agg.failed();
+        }
         String cell = tag + "|" + scenario + "|" + dist + "|" + algo + "|" + threads;
         if (ctx != null && ctx.isCellDone(cell)) {
             long[] pa = ctx.priorAgg(cell);
