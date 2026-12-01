@@ -1,0 +1,8 @@
+# java -Xmx32g -Xss4m -Dthreads=16 -cp out test.RemineTimer datasets/DUNNHUMBY-HW-COMM_seq.txt datasets/DUNNHUMBY-HW-COMM_eui.txt 2430 0.005 3
+# commit 7c9b4e5b7236bc91a31db2440c7402d80fdcb597
+DUNNHUMBY-HW-COMM N=123887 B=2430 delta=0.005 threads=16 runs=3
+warm-up ms=4584 patterns=3282
+run 1 ms=4142 patterns=3282
+run 2 ms=4154 patterns=3282
+run 3 ms=4061 patterns=3282
+median ms=4142 patterns=3282
