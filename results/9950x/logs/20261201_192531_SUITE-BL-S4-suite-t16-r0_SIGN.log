@@ -1,0 +1,22 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.algos=RIncHusp-Fix0.4,RIncHusp-Fix0.9,P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-BL-S4-suite-t16-r0-SIGN -cp out test.ExperimentOfficial --absolute --only=SIGN --scenarios=S4
+# commit 83cd3df56a23a5fb6f8e64fbbe090aff449bae49
+### --only: partial run of 1 dataset(s): [SIGN] ###
+### RUN DIR -> results/9950x/suite/run_20261201_192531_SUITE-BL-S4-suite-t16-r0-SIGN_d58023e0
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261201_192531_SUITE-BL-S4-suite-t16-r0-SIGN_d58023e0 ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items SIGN] 267 distinct, largest id in file 310, renumbered to 1..267
+   [stats SIGN] N=730 distinctItems=267 avgLen=52.0 maxLen=94 avgEvents=52.0 maxEvents=94 totalUtil=1796483
+
+### ABSOLUTE maxReg: B = 21 sequences (declared; constant at every batch) ###
+
+========== SIGN | 730 sequences | ?=0.0050 ?=0.03 | oracle(RHusp)=820 | best T=16 (machine has 32) ==========
+-- S4 Distribution robustness (best T=16) --
+   [S4-distribution A-Uniform  P-RIncHUSP      T=16]    143 ms |   362.6 MB | HS=820 SHS=0 | recall=1.0000
+   [S4-distribution A-Uniform  RIncHusp-Fix0.4 T=1 ]   3618 ms |   327.5 MB | HS=820 SHS=98 | recall=1.0000
+   [S4-distribution B-Increasing P-RIncHUSP      T=16]   4062 ms |  5777.2 MB | HS=820 SHS=0 | recall=1.0000
+   [S4-distribution B-Increasing RIncHusp-Fix0.4 T=1 ]  13741 ms |  3740.6 MB | HS=820 SHS=97 | recall=1.0000
+   [S4-distribution C-Oscillating P-RIncHUSP      T=16]     96 ms |   296.8 MB | HS=820 SHS=0 | recall=1.0000
+   [S4-distribution C-Oscillating RIncHusp-Fix0.4 T=1 ]   3304 ms |   327.6 MB | HS=820 SHS=100 | recall=1.0000
+   [S4-distribution D-Decreasing P-RIncHUSP      T=16]     92 ms |   336.7 MB | HS=820 SHS=0 | recall=1.0000
+   [S4-distribution D-Decreasing RIncHusp-Fix0.4 T=1 ]   3305 ms |   327.6 MB | HS=820 SHS=100 | recall=1.0000
+### DONE. dir: results\9950x\suite\run_20261201_192531_SUITE-BL-S4-suite-t16-r0-SIGN_d58023e0 ###
