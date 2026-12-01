@@ -1,0 +1,23 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.algos=RIncHusp-Fix0.4,RIncHusp-Fix0.9,P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-BL-S7-suite-t16-r0-LEVIATHAN -cp out test.ExperimentOfficial --absolute --only=LEVIATHAN --scenarios=S7
+# commit 7654cc4e5c4af61178b49e8dee086328c3985dba
+### --only: partial run of 1 dataset(s): [LEVIATHAN] ###
+### RUN DIR -> results/9950x/suite/run_20261201_202428_SUITE-BL-S7-suite-t16-r0-LEVIATHAN_943ec47f
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261201_202428_SUITE-BL-S7-suite-t16-r0-LEVIATHAN_943ec47f ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items LEVIATHAN] 9025 distinct, largest id in file 9493, renumbered to 1..9025
+   [stats LEVIATHAN] N=5834 distinctItems=9025 avgLen=33.8 maxLen=100 avgEvents=33.8 maxEvents=100 totalUtil=10502159
+
+### ABSOLUTE maxReg: B = 175 sequences (declared; constant at every batch) ###
+
+========== LEVIATHAN | 5834 sequences | ?=0.0050 ?=0.03 | oracle(RHusp)=3340 | best T=16 (machine has 32) ==========
+-- S7 ?-sensitivity sweep (distribution A, best T=16) --
+   [S7-rhosweep     r=0.0150   P-RIncHUSP      T=16]    105 ms |   250.2 MB | HS=794 SHS=0 | recall=1.0000
+   [S7-rhosweep     P-RIncHUSP-approx T=16] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     r=0.0150   RIncHusp-Fix0.4 T=1 ]  12410 ms |   334.3 MB | HS=794 SHS=82 | recall=1.0000
+   [S7-rhosweep     r=0.0300   P-RIncHUSP      T=16]    369 ms |   339.5 MB | HS=3340 SHS=0 | recall=1.0000
+   [S7-rhosweep     P-RIncHUSP-approx T=16] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     r=0.0300   RIncHusp-Fix0.4 T=1 ]  23051 ms |   340.4 MB | HS=3340 SHS=3040 | recall=1.0000
+   [S7-rhosweep     r=0.0450   P-RIncHUSP      T=16]    548 ms |   343.8 MB | HS=4603 SHS=0 | recall=1.0000
+   [S7-rhosweep     P-RIncHUSP-approx T=16] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     r=0.0450   RIncHusp-Fix0.4 T=1 ]  33119 ms |   354.2 MB | HS=4601 SHS=11830 | recall=0.9996
+### DONE. dir: results\9950x\suite\run_20261201_202428_SUITE-BL-S7-suite-t16-r0-LEVIATHAN_943ec47f ###
