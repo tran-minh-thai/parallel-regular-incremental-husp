@@ -1,0 +1,8 @@
+group	candidate	median_ms	patterns	decision
+dunnhumby	DUNNHUMBY-HW-SUB	1293	2638	below threshold
+dunnhumby	DUNNHUMBY-HW-COMM	4142	3282	CHOSEN
+dunnhumby	DUNNHUMBY-H4W-SUB	9787	1470	not reached (an earlier candidate of the group passed)
+amazon	AMAZON-CW-CAT	469	285	below threshold
+amazon	AMAZON-CM-CAT	819	2830	below threshold
+amazon	AMAZON-CQ-CAT	3109	2630	CHOSEN
+# rule, per group: first candidate in the declared order whose median full re-mine is >= 2000 ms

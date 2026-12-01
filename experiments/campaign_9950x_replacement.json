@@ -101,6 +101,48 @@
         "{delta}",
         "3"
       ]
+    },
+    "E2C-NEW": {
+      "about": "the chosen replacements (at most one per source), three schedules, three runs, every policy once in every position; same policies and properties as E2C",
+      "policies": [
+        "remine-nogc",
+        "bud3rbw",
+        "bud3rbw-sgc"
+      ],
+      "reps": 3,
+      "rotate": true,
+      "oracle": "first",
+      "limit_s": 3600,
+      "props": [
+        "-Dwarmup=true",
+        "-DselectorRate=1e8"
+      ],
+      "pairs": [
+        [
+          "DUNNHUMBY-HW-COMM",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-HW-COMM",
+          "S2"
+        ],
+        [
+          "DUNNHUMBY-HW-COMM",
+          "S3"
+        ],
+        [
+          "AMAZON-CQ-CAT",
+          "S1"
+        ],
+        [
+          "AMAZON-CQ-CAT",
+          "S2"
+        ],
+        [
+          "AMAZON-CQ-CAT",
+          "S3"
+        ]
+      ]
     }
   },
   "replacement": {
