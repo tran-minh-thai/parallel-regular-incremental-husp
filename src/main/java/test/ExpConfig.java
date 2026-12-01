@@ -186,6 +186,8 @@ public final class ExpConfig {
     public static boolean runS6DeltaSweep  = true;   // δ-sensitivity sweep (light datasets only)
     public static boolean runS7RhoSweep    = true;   // ρ-sensitivity sweep (light datasets only)
     public static boolean runS8BatchScaling = true;  // batch-count scaling against re-mining
+    /** S8R: the S8 batch sweep with the tail-only update against the rescan ablation; off unless named by --scenarios. */
+    public static boolean runS8Rescan = false;
     public static boolean runS9MuSweep     = true;   // buffer factor sweep
     /**
      * S9B repeats the λ sweep under the INCREASING batch distribution instead of the uniform one.

@@ -48,6 +48,8 @@ import java.util.function.Supplier;
  *   <li><b>S6</b>: sensitivity to the utility threshold delta.</li>
  *   <li><b>S7</b>: sensitivity to the regularity threshold rho, including the approximate variant,
  *       whose recall falls away as rho tightens.</li>
+ *   <li><b>S8R</b> (only when named by --scenarios): the S8 batch sweep, tail-only regularity update against the
+ *       rescan ablation.</li>
  *   <li><b>S8</b>: batch-count scaling: incremental maintenance against re-mining every batch over
  *       k batches, which locates the point where incremental work becomes the cheaper option.</li>
  *   <li><b>S9</b>: buffer factor sweep: recall is independent of mu, cost is not.</li>
@@ -205,7 +207,7 @@ public class ExperimentOfficial {
         ExpConfig.runS1Scalability = ExpConfig.runS2Compare = ExpConfig.runS4Distribution = false;
         ExpConfig.runS5FineBatch = ExpConfig.runS6DeltaSweep = ExpConfig.runS7RhoSweep = false;
         ExpConfig.runS8BatchScaling = ExpConfig.runS9MuSweep = ExpConfig.runS10Exactness = false;
-        ExpConfig.runS11BatchCompare = false;
+        ExpConfig.runS11BatchCompare = ExpConfig.runS8Rescan = false;
         for (String raw : list.split(",")) {
             String s = raw.trim();
             switch (s) {
@@ -216,6 +218,7 @@ public class ExperimentOfficial {
                 case "S6": ExpConfig.runS6DeltaSweep = true; break;
                 case "S7": ExpConfig.runS7RhoSweep = true; break;
                 case "S8": ExpConfig.runS8BatchScaling = true; break;
+                case "S8R": ExpConfig.runS8Rescan = true; break;
                 case "S9": ExpConfig.runS9MuSweep = true; break;
                 case "S10": ExpConfig.runS10Exactness = true; break;
                 case "S11": ExpConfig.runS11BatchCompare = true; break;
@@ -433,6 +436,20 @@ public class ExperimentOfficial {
                         () -> ExpConfig.newProposed(cores), cores, bN, minUtilRatio, maxRegRatio, oracle);
                 benchmark("S8-batchscale", "B=" + nb, "ParRemine", "rdlb",
                         () -> ExpConfig.newParRemine(cores), cores, bN, minUtilRatio, maxRegRatio, oracle);
+            }
+        }
+
+        // ---------- S8R: the S8 batch sweep, tail-only regularity update against the rescan ablation ----------
+        // The rescan's work per batch grows with the occurrences accumulated so far, the tail-only update's does not, so
+        // the two can separate only as the number of batches over the same data grows. Same splits as S8.
+        if (ExpConfig.runS8Rescan && ExpConfig.s6Datasets.contains(tag)) {
+            System.out.println("-- S8R batch-count sweep, tail-only update vs rescan (best T=" + cores + ") --");
+            for (int nb : ExpConfig.S8_BATCH_COUNTS) {
+                List<List<List<int[]>>> bN = ExpUtil.split(all, ExpConfig.fineRatios(nb, 0.25));
+                benchmark("S8R-rescanscale", "B=" + nb, "P-RIncHUSP", "trie",
+                        () -> ExpConfig.newProposed(cores), cores, bN, minUtilRatio, maxRegRatio, oracle);
+                benchmark("S8R-rescanscale", "B=" + nb, "P-RIncHUSP-rescan", "rescan",
+                        () -> ExpConfig.newProposedRescan(cores), cores, bN, minUtilRatio, maxRegRatio, oracle);
             }
         }
 
