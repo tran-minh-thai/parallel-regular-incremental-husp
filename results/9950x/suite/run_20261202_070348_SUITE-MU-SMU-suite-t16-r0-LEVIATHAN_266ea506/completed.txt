@@ -1,0 +1,6 @@
+LEVIATHAN|SMU-bufferratio|k=16|P-RIncHUSP|16
+LEVIATHAN|SMU-bufferratio|k=16|RIncHusp-mu0.20|1
+LEVIATHAN|SMU-bufferratio|k=16|RIncHusp-mu0.40|1
+LEVIATHAN|SMU-bufferratio|k=16|RIncHusp-mu0.60|1
+LEVIATHAN|SMU-bufferratio|k=16|RIncHusp-mu0.80|1
+LEVIATHAN|SMU-bufferratio|k=16|RIncHusp-mu0.90|1
