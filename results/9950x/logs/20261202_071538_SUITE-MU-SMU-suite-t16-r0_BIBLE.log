@@ -1,0 +1,20 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-MU-SMU-suite-t16-r0-BIBLE -cp out test.ExperimentOfficial --absolute --only=BIBLE --scenarios=SMU
+# commit cfc2dfaf4ee915aa0720aef49c447d2ebc313e7c
+### --only: partial run of 1 dataset(s): [BIBLE] ###
+### RUN DIR -> results/9950x/suite/run_20261202_071538_SUITE-MU-SMU-suite-t16-r0-BIBLE_d1c44840
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261202_071538_SUITE-MU-SMU-suite-t16-r0-BIBLE_d1c44840 ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items BIBLE] 13905 distinct, largest id in file 14575, renumbered to 1..13905
+   [stats BIBLE] N=36369 distinctItems=13905 avgLen=21.6 maxLen=100 avgEvents=21.6 maxEvents=100 totalUtil=35550162
+
+### ABSOLUTE maxReg: B = 1091 sequences (declared; constant at every batch) ###
+
+========== BIBLE | 36369 sequences | ?=0.0050 ?=0.03 | oracle(RHusp)=2141 | best T=16 (machine has 32) ==========
+-- SMU RIncHusp buffer-ratio sweep (16 batches, best T=16) --
+   [SMU-bufferratio k=16       P-RIncHUSP      T=16]    791 ms |   603.6 MB | HS=2141 SHS=0 | recall=1.0000
+   [SMU-bufferratio k=16       RIncHusp-mu0.20 T=1 ] 372996 ms |   718.2 MB | HS=2141 SHS=3579 | recall=1.0000
+   [SMU-bufferratio k=16       RIncHusp-mu0.40 T=1 ] 373164 ms |   612.9 MB | HS=2141 SHS=2388 | recall=1.0000
+   [SMU-bufferratio k=16       RIncHusp-mu0.60 T=1 ] 373977 ms |   532.9 MB | HS=2136 SHS=1213 | recall=0.9977
+   [SMU-bufferratio k=16       RIncHusp-mu0.80 T=1 ] 373443 ms |   525.0 MB | HS=2112 SHS=406 | recall=0.9865
+   [SMU-bufferratio k=16       RIncHusp-mu0.90 T=1 ] 373795 ms |   439.2 MB | HS=2071 SHS=154 | recall=0.9673
+### DONE. dir: results\9950x\suite\run_20261202_071538_SUITE-MU-SMU-suite-t16-r0-BIBLE_d1c44840 ###
