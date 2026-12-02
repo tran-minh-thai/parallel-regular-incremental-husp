@@ -521,6 +521,19 @@ public final class ExpConfig {
         return m;
     }
 
+    /** Ablation of the RIncHusp baseline: identical except that seeding uses the PEU bound instead of the paper's candidate
+     *  condition (AlgoRIncHUSP.peuSeedBound). Reported under its own label, never as the published method. */
+    public static AlgoRIncHUSP newRIncHuspPeuSeed(double mu) {
+        AlgoRIncHUSP m = newRIncHusp(mu);
+        m.peuSeedBound = true;
+        return m;
+    }
+
+    /** True only when -Dsuite.algos names the algorithm: variants that no earlier suite ran stay off in unfiltered runs. */
+    public static boolean requested(String algo) {
+        return ALGO_FILTER != null && ALGO_FILTER.contains(algo);
+    }
+
     /** Naive baseline: re-mine the full DB from scratch each batch, SEQUENTIAL static miner. */
     public static AlgoRemine newRemine() {
         AlgoRemine m = new AlgoRemine();

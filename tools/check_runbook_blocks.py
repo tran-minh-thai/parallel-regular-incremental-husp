@@ -2,7 +2,7 @@
 """Run the two measurement-machine blocks of a runbook verbatim under PowerShell, with fake tools, on throw-away
 git repositories, and check what they do.
 
-    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan|s8r|bl]
+    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan|s8r|bl|bx]
 
 The main block is the one whose header (within six lines above its "& {") names E2R; the follow-up block is the
 one whose header names E2G; the pinned resume block is the one whose header names the pinned code "src a7bc247"; the reserve block is the one
@@ -763,7 +763,7 @@ def main(argv=None):
     ap.add_argument("runbook")
     ap.add_argument("report")
     ap.add_argument("scratch")
-    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan", "s8r", "bl"))
+    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan", "s8r", "bl", "bx"))
     args = ap.parse_args(argv)
     lines = Path(args.runbook).read_text(encoding="utf-8").splitlines()
     base = Path(args.scratch).resolve()
@@ -797,6 +797,8 @@ def main(argv=None):
         check_rescan_block(find_block(lines, "SUITE-S5R"), Path(args.report), base, check)
     if args.only in (None, "bl"):
         check_s8r_block(find_block(lines, "SUITE-BL"), Path(args.report), base, check, "bl", ("SUITE-BL", "SUITE-MU"))
+    if args.only in (None, "bx"):
+        check_s8r_block(find_block(lines, "SUITE-BX"), Path(args.report), base, check, "bx", ("SUITE-BX",))
     if args.only in (None, "s8r"):
         check_s8r_block(find_block(lines, "SUITE-S8R"), Path(args.report), base, check)
     if args.only in (None, "renumber"):

@@ -301,6 +301,12 @@ public class ExperimentOfficial {
                     () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, bA, minUtilRatio, maxRegRatio, oracle);
             benchmark("S2-compare", "A-Uniform", "RIncHusp-Fix0.9", "0.90",
                     () -> ExpConfig.newRIncHusp(ExpConfig.muFixHigh), 1, bA, minUtilRatio, maxRegRatio, oracle);
+            if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.4"))
+                benchmark("S2-compare", "A-Uniform", "RIncHusp-PEUseed-Fix0.4", "0.40",
+                        () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muMin), 1, bA, minUtilRatio, maxRegRatio, oracle);
+            if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.9"))
+                benchmark("S2-compare", "A-Uniform", "RIncHusp-PEUseed-Fix0.9", "0.90",
+                        () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muFixHigh), 1, bA, minUtilRatio, maxRegRatio, oracle);
             // Re-mine baselines (light datasets only, since re-mining a heavy DB every batch is prohibitive,
             // which is exactly the cost the incremental methods avoid; see C2/C3 in the design notes).
             //   Remine-static : SEQUENTIAL static miner re-run each batch.
@@ -337,6 +343,12 @@ public class ExperimentOfficial {
                             () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, bK, minUtilRatio, maxRegRatio, oracle);
                     benchmark("S11-batchcompare", lab, "RIncHusp-Fix0.9", "0.90",
                             () -> ExpConfig.newRIncHusp(ExpConfig.muFixHigh), 1, bK, minUtilRatio, maxRegRatio, oracle);
+                    if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.4"))
+                        benchmark("S11-batchcompare", lab, "RIncHusp-PEUseed-Fix0.4", "0.40",
+                                () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muMin), 1, bK, minUtilRatio, maxRegRatio, oracle);
+                    if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.9"))
+                        benchmark("S11-batchcompare", lab, "RIncHusp-PEUseed-Fix0.9", "0.90",
+                                () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muFixHigh), 1, bK, minUtilRatio, maxRegRatio, oracle);
                 }
                 // Exact after every batch, so this is the variant that answers at the same correctness
                 // as a baseline re-mining per batch. Measured alongside ParRemine in the same session.
@@ -375,6 +387,9 @@ public class ExperimentOfficial {
                         () -> ExpConfig.newProposed(cores), cores, b, minUtilRatio, maxRegRatio, oracle);
                 benchmark("S4-distribution", dist, "RIncHusp-Fix0.4", "0.40",
                         () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, b, minUtilRatio, maxRegRatio, oracle);
+                if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.4"))
+                    benchmark("S4-distribution", dist, "RIncHusp-PEUseed-Fix0.4", "0.40",
+                            () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muMin), 1, b, minUtilRatio, maxRegRatio, oracle);
             }
         }
 
@@ -391,6 +406,9 @@ public class ExperimentOfficial {
                     () -> ExpConfig.newProposedRescan(cores), cores, bF, minUtilRatio, maxRegRatio, oracle);
             benchmark("S5-finebatch", "F-Fine16", "RIncHusp-Fix0.4", "0.40",
                     () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, bF, minUtilRatio, maxRegRatio, oracle);
+            if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.4"))
+                benchmark("S5-finebatch", "F-Fine16", "RIncHusp-PEUseed-Fix0.4", "0.40",
+                        () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muMin), 1, bF, minUtilRatio, maxRegRatio, oracle);
         }
 
         // ---------- S6: δ-sensitivity sweep (light datasets only; heavy ones would cost 20h+) ----------
@@ -404,6 +422,9 @@ public class ExperimentOfficial {
                         () -> ExpConfig.newProposed(cores), cores, bA, dS, maxRegRatio, oracleS);
                 benchmark("S6-deltasweep", tick, "RIncHusp-Fix0.4", "0.40",
                         () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, bA, dS, maxRegRatio, oracleS);
+                if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.4"))
+                    benchmark("S6-deltasweep", tick, "RIncHusp-PEUseed-Fix0.4", "0.40",
+                            () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muMin), 1, bA, dS, maxRegRatio, oracleS);
             }
         }
 
@@ -423,6 +444,9 @@ public class ExperimentOfficial {
                         () -> ExpConfig.newProposedApprox(cores), cores, bA, minUtilRatio, rS, oracleS);
                 benchmark("S7-rhosweep", tick, "RIncHusp-Fix0.4", "0.40",
                         () -> ExpConfig.newRIncHusp(ExpConfig.muMin), 1, bA, minUtilRatio, rS, oracleS);
+                if (ExpConfig.requested("RIncHusp-PEUseed-Fix0.4"))
+                    benchmark("S7-rhosweep", tick, "RIncHusp-PEUseed-Fix0.4", "0.40",
+                            () -> ExpConfig.newRIncHuspPeuSeed(ExpConfig.muMin), 1, bA, minUtilRatio, rS, oracleS);
             }
         }
 

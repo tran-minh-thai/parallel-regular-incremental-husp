@@ -71,6 +71,15 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
      *  PEU bound instead of the paper's utility + remUtility of the first occurrence. */
     public static int FAULT = 0;
 
+    /**
+     * Ablation, NOT the published method: seed with the PEU bound of the static miner instead of the paper's candidate
+     * condition (Definitions 20-21); as in the paper, only patterns that pass the bound are reported. Everything else (fixed
+     * buffer, tracked nodes only, pruning after each batch) is unchanged.
+     * The PEU bound is tighter, so seeding generates a subset of the paper's candidates and costs less; the variant separates
+     * the share of the seeding bound from the rest of the comparison. Runs only under its own label, never as "RIncHusp".
+     */
+    public boolean peuSeedBound = false;
+
     /** Absolute regularity bound; 0 = relative. With a constant bound the per-batch pruning that
      *  loses patterns under the relative rule becomes sound, so this baseline's remaining loss is
      *  the utility ceiling alone -- the honest comparison the reformulation calls for. */
@@ -100,7 +109,8 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
         // threshold (the SHS list of Definition 22). Mining the whole space at the buffer threshold instead would track
         // patterns the paper never generates.
         staticMiner.reportBelow = (long) Math.ceil(bufferFactor * minUtil);
-        staticMiner.paperBound = FAULT != 2 && FAULT != 3;   // the paper's candidate condition (Definitions 20-21)
+        staticMiner.paperBound = !peuSeedBound && FAULT != 2 && FAULT != 3;   // the paper's candidate condition (Definitions 20-21)
+        staticMiner.reportNonCandidates = !peuSeedBound;   // the ablation keeps the paper's rule: report candidates only
         Map<String, long[]> seeds = FAULT == 2 ? staticMiner.mine(db, staticMiner.reportBelow, maxReg) : staticMiner.mine(db, minUtil, maxReg);
         for (Map.Entry<String, long[]> e : seeds.entrySet())
             // Seed the TRUE last occurrence, never a placeholder. Seeding numSequences-1 here once

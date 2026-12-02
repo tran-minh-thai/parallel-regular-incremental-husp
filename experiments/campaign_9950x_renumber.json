@@ -458,6 +458,119 @@
         "--absolute"
       ],
       "about": "the RIncHusp baseline over buffer ratios 0.2, 0.4, 0.6, 0.8 and 0.9 on the S11 split of 16 batches, with P-RIncHUSP as the reference"
+    },
+    "SUITE-BX": {
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S2"
+        ],
+        [
+          "SIGN",
+          "S11"
+        ],
+        [
+          "SIGN",
+          "S4"
+        ],
+        [
+          "SIGN",
+          "S5"
+        ],
+        [
+          "SIGN",
+          "S6"
+        ],
+        [
+          "SIGN",
+          "S7"
+        ],
+        [
+          "LEVIATHAN",
+          "S2"
+        ],
+        [
+          "LEVIATHAN",
+          "S11"
+        ],
+        [
+          "LEVIATHAN",
+          "S4"
+        ],
+        [
+          "LEVIATHAN",
+          "S5"
+        ],
+        [
+          "LEVIATHAN",
+          "S6"
+        ],
+        [
+          "LEVIATHAN",
+          "S7"
+        ],
+        [
+          "BIBLE",
+          "S2"
+        ],
+        [
+          "BIBLE",
+          "S11"
+        ],
+        [
+          "BIBLE",
+          "S4"
+        ],
+        [
+          "BIBLE",
+          "S5"
+        ],
+        [
+          "BIBLE",
+          "S6"
+        ],
+        [
+          "BIBLE",
+          "S7"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S2"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S11"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S4"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S5"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S6"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S7"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "limit_s": 86400,
+      "props": [
+        "-Dsuite.threads=1,2,4,8,16",
+        "-Dsuite.algos=RIncHusp-PEUseed-Fix0.4,RIncHusp-PEUseed-Fix0.9,P-RIncHUSP-seq,P-RIncHUSP"
+      ],
+      "args": [
+        "--absolute"
+      ],
+      "about": "two measurements that split the SUITE-BL comparison: an ablation of the RIncHusp baseline that seeds with the PEU bound instead of the paper's candidate condition (labelled RIncHusp-PEUseed, never reported as the published method), and the single-thread P-RIncHUSP-seq; P-RIncHUSP runs in the same JVM as the reference whose drift against SUITE-BL decides whether the two sessions can be read together; same cells, data, limits and arguments as SUITE-BL"
     }
   }
 }

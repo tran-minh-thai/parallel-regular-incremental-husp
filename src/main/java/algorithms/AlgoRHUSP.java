@@ -47,6 +47,12 @@ public class AlgoRHUSP {
      * generated. Off by default; used by the RIncHusp baseline to seed as the paper does.
      */
     public boolean paperBound = false;
+    /**
+     * With reportBelow and the PEU bound: also report a generated pattern whose PEU bound is below minUtil (it is not extended)
+     * when it is regular and reaches reportBelow. True keeps the behaviour of the earlier baseline seeding; false reports only
+     * patterns that pass the bound, as the paper's candidate condition does, so that the bound is the only difference.
+     */
+    public boolean reportNonCandidates = true;
 
     public Map<String, long[]> mine(List<List<int[]>> db, long minUtil, int maxReg) {
         final int numSequences = db.size();
@@ -151,7 +157,7 @@ public class AlgoRHUSP {
             return;
         }
         // A generated pattern below the PEU bound is not extended, but with reportBelow it may still be a semi-high pattern.
-        if (maxPeriod <= maxReg && totalPeu < minUtil && reportBelow >= 0 && totalUtil >= reportBelow) {
+        if (reportNonCandidates && maxPeriod <= maxReg && totalPeu < minUtil && reportBelow >= 0 && totalUtil >= reportBelow) {
             List<List<Integer>> newPat = new ArrayList<>();
             for (List<Integer> ev : pattern) newPat.add(new ArrayList<>(ev));
             if (iExt) { newPat.get(newPat.size() - 1).add(item); Collections.sort(newPat.get(newPat.size() - 1)); }
