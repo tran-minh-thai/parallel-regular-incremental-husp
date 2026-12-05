@@ -1,0 +1,22 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.algos=RIncHusp-PEUseed-Fix0.4,RIncHusp-PEUseed-Fix0.9,P-RIncHUSP-seq,P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-BX-S2-suite-t16-r0-BIBLE -cp out test.ExperimentOfficial --absolute --only=BIBLE --scenarios=S2
+# commit cc295b29c08a9969f0d271a3e61b353c01654d71
+### --only: partial run of 1 dataset(s): [BIBLE] ###
+### RUN DIR -> results/9950x/suite/run_20261205_131937_SUITE-BX-S2-suite-t16-r0-BIBLE_4b8c6505
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261205_131937_SUITE-BX-S2-suite-t16-r0-BIBLE_4b8c6505 ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items BIBLE] 13905 distinct, largest id in file 14575, renumbered to 1..13905
+   [stats BIBLE] N=36369 distinctItems=13905 avgLen=21.6 maxLen=100 avgEvents=21.6 maxEvents=100 totalUtil=35550162
+
+### ABSOLUTE maxReg: B = 1091 sequences (declared; constant at every batch) ###
+
+========== BIBLE | 36369 sequences | ?=0.0050 ?=0.03 | oracle(RHusp)=2141 | best T=16 (machine has 32) ==========
+-- S2 Comparison (distribution A, best T=16) --
+   [S2-compare      A-Uniform  P-RIncHUSP      T=16]    729 ms |   644.1 MB | HS=2141 SHS=0 | recall=1.0000
+   [S2-compare      A-Uniform  P-RIncHUSP-seq  T=1 ]   7463 ms |   442.0 MB | HS=2141 SHS=0 | recall=1.0000
+   [S2-compare      RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S2-compare      RIncHusp-Fix0.9 T=1 ] SKIP (not in -Dsuite.algos)
+   [S2-compare      A-Uniform  RIncHusp-PEUseed-Fix0.4 T=1 ]  21767 ms |   691.3 MB | HS=2141 SHS=2448 | recall=1.0000
+   [S2-compare      A-Uniform  RIncHusp-PEUseed-Fix0.9 T=1 ]  20186 ms |   472.2 MB | HS=2089 SHS=190 | recall=0.9757
+   [S2-compare      Remine-static   T=1 ] SKIP (not in -Dsuite.algos)
+   [S2-compare      ParRemine       T=16] SKIP (not in -Dsuite.algos)
+### DONE. dir: results\9950x\suite\run_20261205_131937_SUITE-BX-S2-suite-t16-r0-BIBLE_4b8c6505 ###
