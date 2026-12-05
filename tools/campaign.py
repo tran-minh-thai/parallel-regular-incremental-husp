@@ -29,6 +29,7 @@ import hashlib
 import json
 import os
 import platform
+import random
 import re
 import subprocess
 import sys
@@ -299,8 +300,12 @@ def slept_between(t0, t1):
 
 # ------------------------------------------------------------------ status channel and git
 
-def report(cfg, message):
-    """Append one line to <run-status>/<project>/<machine>.log, commit and push; never raises."""
+def report(cfg, message, tries=5, pause=(1.0, 6.0)):
+    """Append one line to <run-status>/<project>/<machine>.log, commit and push; never raises.
+
+    Several machines push to the status repository. A push loses the race when another one lands between our pull and our
+    push ("fetch first", "cannot lock ref"), so pull again and retry up to `tries` times, pausing a random number of seconds
+    in `pause` so two losers do not collide again. A line that still fails stays committed and leaves with the next push."""
     repo = Path(os.environ.get("RUN_STATUS_REPO", str(Path.home() / "work" / "run-status")))
     line = "%s %s" % (datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), message)
     print(line, flush=True)
@@ -313,13 +318,25 @@ def report(cfg, message):
     f = d / (machine + ".log")
     with open(f, "a", encoding="utf-8", newline="") as h:
         h.write(line + "\n")
-    for args in (["add", "--", str(f)], ["commit", "-q", "-m", "%s %s: %s" % (cfg["status_project"], machine, message)],
-                 ["pull", "-q", "--rebase", "--autostash"], ["push", "-q"]):
+    for args in (["add", "--", str(f)], ["commit", "-q", "-m", "%s %s: %s" % (cfg["status_project"], machine, message)]):
         r = git(*args, cwd=repo)
         if r.returncode != 0:
             print("WARNING report: git %s failed: %s" % (args[0], (r.stderr or r.stdout).strip()), flush=True)
-            if args[0] in ("add", "commit"):
-                return
+            return
+    if not git("remote", cwd=repo).stdout.strip():          # nothing to push to: retrying cannot help
+        print("WARNING report: %s has no remote; the line is committed locally only" % repo.as_posix(), flush=True)
+        return
+    for i in range(1, tries + 1):
+        r = git("pull", "-q", "--rebase", "--autostash", cwd=repo)
+        if r.returncode != 0:
+            print("WARNING report: git pull --rebase failed (try %d of %d): %s" % (i, tries, (r.stderr or r.stdout).strip()), flush=True)
+        r = git("push", "-q", cwd=repo)
+        if r.returncode == 0:
+            return
+        if i < tries:
+            time.sleep(random.uniform(*pause))
+    print("WARNING report: push failed %d times, the line is committed locally and leaves with the next push: %s"
+          % (tries, (r.stderr or r.stdout).strip()), flush=True)
 
 
 def checkpoint(cfg, paths, message, use_git):
@@ -696,6 +713,52 @@ def self_test():
     caught[3] = "refs/heads/campaign-test" not in git("ls-remote", str(remote), cwd=repo).stdout
     for f, ok in caught.items():
         check(ok, "injected fault %d is caught" % f)
+
+    # status channel: another machine's push lands between our pull and our push (the race seen on 2026-12-05). With retries
+    # the line still reaches the remote; with one try (the earlier behaviour) it does not, which shows the check can fail.
+    def race(tries):
+        t = Path(tempfile.mkdtemp(prefix="campaign_status_race_"))
+        remote = t / "rs.git"
+        git("init", "-q", "--bare", "-b", "main", str(remote))
+        clones = []
+        for name in ("mine", "other"):
+            c = t / name
+            git("clone", "-q", str(remote), str(c))
+            git("config", "user.email", "test@example.invalid", cwd=c)
+            git("config", "user.name", "test", cwd=c)
+            git("checkout", "-q", "-b", "main", cwd=c)
+            clones.append(c)
+        (clones[0] / "seed.txt").write_text("seed\n")
+        git("add", "-A", cwd=clones[0]); git("commit", "-q", "-m", "seed", cwd=clones[0]); git("push", "-q", "-u", "origin", "main", cwd=clones[0])
+        git("pull", "-q", "origin", "main", cwd=clones[1]); git("branch", "-q", "-u", "origin/main", cwd=clones[1])
+        real, state = git, {"raced": False}
+
+        def racing_git(*a, cwd=None, check=False):
+            if a and a[0] == "push" and not state["raced"]:      # the other machine pushes first
+                state["raced"] = True
+                (clones[1] / "other.log").write_text("other\n")
+                real("add", "-A", cwd=clones[1]); real("commit", "-q", "-m", "other", cwd=clones[1]); real("push", "-q", cwd=clones[1])
+                real("fetch", "-q", cwd=cwd)                      # our pull happened before the other push
+                return subprocess.CompletedProcess(a, 1, "", "! [remote rejected] main -> main (cannot lock ref 'refs/heads/main')")
+            return real(*a, cwd=cwd, check=check)
+
+        globals()["git"] = racing_git
+        old = os.environ.get("RUN_STATUS_REPO")
+        os.environ["RUN_STATUS_REPO"] = str(clones[0])
+        try:
+            report({"status_project": "selftest"}, "race line", tries=tries, pause=(0.0, 0.0))
+        finally:
+            globals()["git"] = real
+            if old is None:
+                os.environ.pop("RUN_STATUS_REPO", None)
+            else:
+                os.environ["RUN_STATUS_REPO"] = old
+        log = real("log", "--format=%s", "origin/main", cwd=clones[1]) if real("fetch", "-q", cwd=clones[1]).returncode == 0 else None
+        subjects = log.stdout if log else ""
+        return state["raced"] and "race line" in subjects and "other" in subjects
+
+    check(race(5), "status line reaches the remote after losing a push race")
+    check(not race(1), "injected fault (one push try, the earlier behaviour) is caught by the race check")
 
     bad = [m for ok, m in results if not ok]
     print("campaign self-test: %d/%d checks passed%s" % (len(results) - len(bad), len(results),
