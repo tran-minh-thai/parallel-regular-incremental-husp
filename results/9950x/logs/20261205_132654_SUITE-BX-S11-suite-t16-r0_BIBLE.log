@@ -1,0 +1,36 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.algos=RIncHusp-PEUseed-Fix0.4,RIncHusp-PEUseed-Fix0.9,P-RIncHUSP-seq,P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-BX-S11-suite-t16-r0-BIBLE -cp out test.ExperimentOfficial --absolute --only=BIBLE --scenarios=S11
+# commit 78bfb31d92681ebc2a34c80691508aa1190d1054
+### --only: partial run of 1 dataset(s): [BIBLE] ###
+### RUN DIR -> results/9950x/suite/run_20261205_132654_SUITE-BX-S11-suite-t16-r0-BIBLE_d1f3c249
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261205_132654_SUITE-BX-S11-suite-t16-r0-BIBLE_d1f3c249 ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items BIBLE] 13905 distinct, largest id in file 14575, renumbered to 1..13905
+   [stats BIBLE] N=36369 distinctItems=13905 avgLen=21.6 maxLen=100 avgEvents=21.6 maxEvents=100 totalUtil=35550162
+
+### ABSOLUTE maxReg: B = 1091 sequences (declared; constant at every batch) ###
+
+========== BIBLE | 36369 sequences | ?=0.0050 ?=0.03 | oracle(RHusp)=2141 | best T=16 (machine has 32) ==========
+-- S11 baseline comparison across batch counts (best T=16) --
+   [S11-batchcompare B=4        P-RIncHUSP      T=16]    721 ms |   925.6 MB | HS=2141 SHS=0 | recall=1.0000
+   [S11-batchcompare B=4        P-RIncHUSP-seq  T=1 ]   7384 ms |   439.4 MB | HS=2141 SHS=0 | recall=1.0000
+   [S11-batchcompare RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare RIncHusp-Fix0.9 T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare B=4        RIncHusp-PEUseed-Fix0.4 T=1 ]  21870 ms |   678.9 MB | HS=2141 SHS=2448 | recall=1.0000
+   [S11-batchcompare B=4        RIncHusp-PEUseed-Fix0.9 T=1 ]  20319 ms |   385.9 MB | HS=2089 SHS=190 | recall=0.9757
+   [S11-batchcompare ParRemine       T=16] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare Remine-static   T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare B=16       P-RIncHUSP      T=16]    790 ms |   816.8 MB | HS=2141 SHS=0 | recall=1.0000
+   [S11-batchcompare B=16       P-RIncHUSP-seq  T=1 ]   7404 ms |   442.5 MB | HS=2141 SHS=0 | recall=1.0000
+   [S11-batchcompare RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare RIncHusp-Fix0.9 T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare B=16       RIncHusp-PEUseed-Fix0.4 T=1 ]  21574 ms |   695.5 MB | HS=2141 SHS=2388 | recall=1.0000
+   [S11-batchcompare B=16       RIncHusp-PEUseed-Fix0.9 T=1 ]  20211 ms |   393.7 MB | HS=2071 SHS=154 | recall=0.9673
+   [S11-batchcompare ParRemine       T=16] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare B=64       P-RIncHUSP      T=16]    898 ms |   670.8 MB | HS=2141 SHS=0 | recall=1.0000
+   [S11-batchcompare B=64       P-RIncHUSP-seq  T=1 ]   7453 ms |   257.5 MB | HS=2141 SHS=0 | recall=1.0000
+   [S11-batchcompare RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare RIncHusp-Fix0.9 T=1 ] SKIP (not in -Dsuite.algos)
+   [S11-batchcompare B=64       RIncHusp-PEUseed-Fix0.4 T=1 ]  21709 ms |   687.0 MB | HS=2141 SHS=2370 | recall=1.0000
+   [S11-batchcompare B=64       RIncHusp-PEUseed-Fix0.9 T=1 ]  20310 ms |   676.9 MB | HS=2065 SHS=149 | recall=0.9645
+   [S11-batchcompare ParRemine       T=16] SKIP (not in -Dsuite.algos)
+### DONE. dir: results\9950x\suite\run_20261205_132654_SUITE-BX-S11-suite-t16-r0-BIBLE_d1f3c249 ###
