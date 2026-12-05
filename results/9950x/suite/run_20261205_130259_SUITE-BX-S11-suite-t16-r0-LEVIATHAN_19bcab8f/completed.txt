@@ -1,0 +1,12 @@
+LEVIATHAN|S11-batchcompare|B=4|P-RIncHUSP|16
+LEVIATHAN|S11-batchcompare|B=4|P-RIncHUSP-seq|1
+LEVIATHAN|S11-batchcompare|B=4|RIncHusp-PEUseed-Fix0.4|1
+LEVIATHAN|S11-batchcompare|B=4|RIncHusp-PEUseed-Fix0.9|1
+LEVIATHAN|S11-batchcompare|B=16|P-RIncHUSP|16
+LEVIATHAN|S11-batchcompare|B=16|P-RIncHUSP-seq|1
+LEVIATHAN|S11-batchcompare|B=16|RIncHusp-PEUseed-Fix0.4|1
+LEVIATHAN|S11-batchcompare|B=16|RIncHusp-PEUseed-Fix0.9|1
+LEVIATHAN|S11-batchcompare|B=64|P-RIncHUSP|16
+LEVIATHAN|S11-batchcompare|B=64|P-RIncHUSP-seq|1
+LEVIATHAN|S11-batchcompare|B=64|RIncHusp-PEUseed-Fix0.4|1
+LEVIATHAN|S11-batchcompare|B=64|RIncHusp-PEUseed-Fix0.9|1
