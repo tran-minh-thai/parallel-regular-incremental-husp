@@ -1,0 +1,2 @@
+BIBLE|S5-finebatch|F-Fine16|P-RIncHUSP|16
+BIBLE|S5-finebatch|F-Fine16|RIncHusp-PEUseed-Fix0.4|1
