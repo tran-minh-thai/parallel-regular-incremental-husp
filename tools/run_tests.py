@@ -190,6 +190,15 @@ RINC_EXAMPLE = [
     ("defect: RIncHusp generates candidates by the PEU bound", "peubound", "fail"),
 ]
 
+# (name, fault, expected) for test.PeuSeedVariantCheck: the PEU-seeded ablation of the RIncHusp baseline against the faithful
+# baseline on 300 random databases; "fail" = the flag left off, the two seedings swapped, a pattern outside the exact answer.
+PEU_VARIANT = [
+    ("PEU-seeded RIncHusp ablation: subset of the faithful seeding", "", "pass"),
+    ("defect: the ablation flag acts on nothing", "ignore", "fail"),
+    ("defect: the two seedings are swapped", "invert", "fail"),
+    ("defect: the ablation returns a pattern outside the exact answer", "spurious", "fail"),
+]
+
 HEAP_VALVE = [
     ("heap valve: raw and live modes on garbage and on live data", [], "pass"),
     ("defect: live heap valve skips its collection", ["-Dheapvalve.fault=1"], "fail"),
@@ -423,6 +432,24 @@ def main(argv=None):
         n, bad = map(int, m.groups())
         ok = (p.returncode == 0 and n > 0 and bad == 0) if expected == "pass" else (p.returncode != 0 and bad > 0)
         detail = "compared %d values, %d mismatching, expected %s (%.0f s)" % (n, bad, expected, secs)
+        results.append((name, ok, detail))
+        print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
+
+    for name, fault, expected in PEU_VARIANT:
+        if args.only and args.only not in name:
+            continue
+        p, secs = run(["java", "-Xmx2g", "-cp", "out", "test.PeuSeedVariantCheck", "300"] + ([fault] if fault else []))
+        m = re.search(r"(\d+) cases, (\d+) values compared, (\d+) violations; seeding differs in (\d+) cases", p.stdout)
+        if not m:
+            results.append((name, False, "no summary line; exit %d; %s" % (p.returncode, (p.stderr or p.stdout)[-300:])))
+            print("%-70s FAILED (no summary)" % name, flush=True)
+            continue
+        nc, nv, bad, differs = map(int, m.groups())
+        if expected == "pass":
+            ok = p.returncode == 0 and nv > 0 and bad == 0 and differs > 0
+        else:
+            ok = p.returncode != 0 and (bad > 0 or differs == 0)
+        detail = "%d cases, %d values, %d violations, seeding differs in %d, expected %s (%.0f s)" % (nc, nv, bad, differs, expected, secs)
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
