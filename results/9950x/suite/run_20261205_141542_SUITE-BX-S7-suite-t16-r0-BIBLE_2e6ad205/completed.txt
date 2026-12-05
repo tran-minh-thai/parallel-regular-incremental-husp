@@ -1,0 +1,6 @@
+BIBLE|S7-rhosweep|r=0.0150|P-RIncHUSP|16
+BIBLE|S7-rhosweep|r=0.0150|RIncHusp-PEUseed-Fix0.4|1
+BIBLE|S7-rhosweep|r=0.0300|P-RIncHUSP|16
+BIBLE|S7-rhosweep|r=0.0300|RIncHusp-PEUseed-Fix0.4|1
+BIBLE|S7-rhosweep|r=0.0450|P-RIncHUSP|16
+BIBLE|S7-rhosweep|r=0.0450|RIncHusp-PEUseed-Fix0.4|1

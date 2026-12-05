@@ -1,0 +1,26 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=1,2,4,8,16 -Dsuite.algos=RIncHusp-PEUseed-Fix0.4,RIncHusp-PEUseed-Fix0.9,P-RIncHUSP-seq,P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-BX-S7-suite-t16-r0-BIBLE -cp out test.ExperimentOfficial --absolute --only=BIBLE --scenarios=S7
+# commit 76dc9b8cd7d06e173255a20d9dfa1b902516877f
+### --only: partial run of 1 dataset(s): [BIBLE] ###
+### RUN DIR -> results/9950x/suite/run_20261205_141542_SUITE-BX-S7-suite-t16-r0-BIBLE_2e6ad205
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261205_141542_SUITE-BX-S7-suite-t16-r0-BIBLE_2e6ad205 ###
+### thread sweep (pinned) = [1, 2, 4, 8, 16] | best T = 16 ###
+   [items BIBLE] 13905 distinct, largest id in file 14575, renumbered to 1..13905
+   [stats BIBLE] N=36369 distinctItems=13905 avgLen=21.6 maxLen=100 avgEvents=21.6 maxEvents=100 totalUtil=35550162
+
+### ABSOLUTE maxReg: B = 1091 sequences (declared; constant at every batch) ###
+
+========== BIBLE | 36369 sequences | ?=0.0050 ?=0.03 | oracle(RHusp)=2141 | best T=16 (machine has 32) ==========
+-- S7 ?-sensitivity sweep (distribution A, best T=16) --
+   [S7-rhosweep     r=0.0150   P-RIncHUSP      T=16]    391 ms |   410.4 MB | HS=709 SHS=0 | recall=1.0000
+   [S7-rhosweep     P-RIncHUSP-approx T=16] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     r=0.0150   RIncHusp-PEUseed-Fix0.4 T=1 ]  14867 ms |   549.9 MB | HS=709 SHS=334 | recall=1.0000
+   [S7-rhosweep     r=0.0300   P-RIncHUSP      T=16]    719 ms |   716.2 MB | HS=2141 SHS=0 | recall=1.0000
+   [S7-rhosweep     P-RIncHUSP-approx T=16] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     r=0.0300   RIncHusp-PEUseed-Fix0.4 T=1 ]  22213 ms |   698.4 MB | HS=2141 SHS=2448 | recall=1.0000
+   [S7-rhosweep     r=0.0450   P-RIncHUSP      T=16]    962 ms |   707.1 MB | HS=3646 SHS=0 | recall=1.0000
+   [S7-rhosweep     P-RIncHUSP-approx T=16] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     RIncHusp-Fix0.4 T=1 ] SKIP (not in -Dsuite.algos)
+   [S7-rhosweep     r=0.0450   RIncHusp-PEUseed-Fix0.4 T=1 ]  27780 ms |   844.3 MB | HS=3646 SHS=6644 | recall=1.0000
+### DONE. dir: results\9950x\suite\run_20261205_141542_SUITE-BX-S7-suite-t16-r0-BIBLE_2e6ad205 ###
