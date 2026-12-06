@@ -53,6 +53,13 @@ public final class BruteForce {
         return new long[]{total, maxPer};
     }
 
+    /** Number of sequences among the first {@code n} of {@code db} that contain {@code pattern}. */
+    public static int occurrences(List<int[]> pattern, List<List<int[]>> db, int n) {
+        int c = 0;
+        for (int s = 0; s < n; s++) if (bestEmbedding(pattern, 0, db.get(s), 0) >= 0) c++;
+        return c;
+    }
+
     /** Best utility of pattern[k..] embedded at events from index e on; -1 if impossible. */
     private static long bestEmbedding(List<int[]> pattern, int k, List<int[]> seq, int e) {
         if (k == pattern.size()) return 0;

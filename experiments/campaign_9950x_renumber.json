@@ -571,6 +571,91 @@
         "--absolute"
       ],
       "about": "two measurements that split the SUITE-BL comparison: an ablation of the RIncHusp baseline that seeds with the PEU bound instead of the paper's candidate condition (labelled RIncHusp-PEUseed, never reported as the published method), and the single-thread P-RIncHUSP-seq; P-RIncHUSP runs in the same JVM as the reference whose drift against SUITE-BL decides whether the two sessions can be read together; same cells, data, limits and arguments as SUITE-BL"
+    },
+    "SUITE-CB": {
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S1"
+        ],
+        [
+          "LEVIATHAN",
+          "S1"
+        ],
+        [
+          "BIBLE",
+          "S1"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S1"
+        ],
+        [
+          "FIFA",
+          "S1"
+        ],
+        [
+          "KOSARAK",
+          "S1"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "reps": 2,
+      "limit_s": 21600,
+      "args": [
+        "--absolute"
+      ],
+      "props": [
+        "-Dsuite.threads=16",
+        "-Dsuite.algos=P-RIncHUSP",
+        "-Dmaint.chunkLog=true"
+      ],
+      "about": "load imbalance between the chunks of the maintenance traversal at T = P = 16 (pre-registered in the paper notes before the run): the S1 cell of every speedup dataset at 16 threads only, with the per-chunk timing log of P-RIncHUSP on; summarize with tools/summarize_chunks.py --exp SUITE-CB --control SUITE-CB0"
+    },
+    "SUITE-CB0": {
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S1"
+        ],
+        [
+          "LEVIATHAN",
+          "S1"
+        ],
+        [
+          "BIBLE",
+          "S1"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S1"
+        ],
+        [
+          "FIFA",
+          "S1"
+        ],
+        [
+          "KOSARAK",
+          "S1"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "reps": 2,
+      "limit_s": 21600,
+      "args": [
+        "--absolute"
+      ],
+      "props": [
+        "-Dsuite.threads=16",
+        "-Dsuite.algos=P-RIncHUSP"
+      ],
+      "about": "control of SUITE-CB: the same cells with the chunk log off, run next to them (--interleave), to measure what the log adds to the maintenance time"
     }
   }
 }
