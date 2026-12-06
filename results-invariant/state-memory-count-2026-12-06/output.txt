@@ -1,0 +1,17 @@
+SIGN k=4: sequences 730, tracked 817, occurrence ids 229070, state values 2451, ratio 93.460
+  definition-level count over 817 tracked patterns: 229070 against 229070 -> EQUAL
+SIGN k=64: sequences 730, tracked 817, occurrence ids 229070, state values 2451, ratio 93.460
+  definition-level count over 817 tracked patterns: 229070 against 229070 -> EQUAL
+LEVIATHAN k=4: sequences 5834, tracked 4814, occurrence ids 1761384, state values 14442, ratio 121.963
+  definition-level count over 4814 tracked patterns: 1761384 against 1761384 -> EQUAL
+LEVIATHAN k=64: sequences 5834, tracked 4814, occurrence ids 1761384, state values 14442, ratio 121.963
+  definition-level count over 4814 tracked patterns: 1761384 against 1761384 -> EQUAL
+BIBLE k=4: sequences 36369, tracked 2386, occurrence ids 3822323, state values 7158, ratio 533.993
+  definition-level count over 2386 tracked patterns: 3822323 against 3822323 -> EQUAL
+BIBLE k=64: sequences 36369, tracked 2386, occurrence ids 3822323, state values 7158, ratio 533.993
+  definition-level count over 2386 tracked patterns: 3822323 against 3822323 -> EQUAL
+C8T1S5I8N5K k=4: sequences 47132, tracked 8324, occurrence ids 690355, state values 24972, ratio 27.645
+  definition-level count over 8324 tracked patterns: 690355 against 690355 -> EQUAL
+C8T1S5I8N5K k=64: sequences 47132, tracked 8324, occurrence ids 690355, state values 24972, ratio 27.645
+  definition-level count over 8324 tracked patterns: 690355 against 690355 -> EQUAL
+PASS

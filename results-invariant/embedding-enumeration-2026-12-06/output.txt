@@ -1,0 +1,4 @@
+fault=0 threads=2 databases=1000 sequences=40080 longest-sequence=7 events largest-event=3 items
+reference patterns at the last query=47230 (with an itemset of 2+ items 20475, with 2+ itemsets 40177)
+policies=5 compared-queries=21795 with-non-empty-reference=21675 failing=0 {}
+PASS
