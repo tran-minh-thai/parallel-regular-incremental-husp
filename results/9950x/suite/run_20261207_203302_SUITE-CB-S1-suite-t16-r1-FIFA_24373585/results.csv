@@ -1,0 +1,11 @@
+dataset,scenario,distribution,algorithm,mu,minUtilRatio,maxRegRatio,threads,n_batches,iteration,runtime_ms,build_ms,incr_ms,disc_ms,peak_mb,hs_count,shs_count,recall,status,seed_mb,incr_mb,disc_mb,tracked_seed,tracked,oracle_size,oracle_hits,abs_b
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,1,4603,1170,20,3413,793.38,127,0,1.0000,OK,359.10,259.20,793.38,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,2,4572,1160,22,3389,1018.91,127,0,1.0000,OK,384.67,378.96,1018.91,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,3,4621,1169,21,3430,883.06,127,0,1.0000,OK,422.17,422.17,883.06,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,4,4837,1162,18,3657,933.16,127,0,1.0000,OK,318.02,374.37,933.16,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,5,4655,1171,18,3465,861.28,127,0,1.0000,OK,327.39,296.20,861.28,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,6,4560,1178,18,3362,879.84,127,0,1.0000,OK,358.26,292.98,879.84,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,7,4636,1182,19,3435,871.15,127,0,1.0000,OK,385.24,295.87,871.15,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,8,4603,1169,21,3413,969.50,127,0,1.0000,OK,343.03,172.89,969.50,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,9,4662,1176,17,3469,913.70,127,0,1.0000,OK,444.71,322.57,913.70,99,152,127,127,6135
+FIFA,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.05,0.3,16,4,10,4573,1160,18,3395,610.87,127,0,1.0000,OK,394.67,394.67,610.87,99,152,127,127,6135
