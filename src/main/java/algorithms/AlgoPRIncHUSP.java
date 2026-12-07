@@ -753,9 +753,13 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         final boolean[][] occ = new boolean[T][];
         final int[][] first = new int[T][], last = new int[T][], maxGap = new int[T][];
         final long[][] uSum = new long[T][];
+        final long[] cStart = CHUNK_LOG ? new long[T] : null, cEnd = CHUNK_LOG ? new long[T] : null;
+        final long[] cThread = CHUNK_LOG ? new long[T] : null;
 
         long[] p1 = Prof.start();
+        final long phase1Start = CHUNK_LOG ? System.nanoTime() : 0L;
         runParallelIndexed(T, t -> {
+            final long chunkStart = CHUNK_LOG ? System.nanoTime() : 0L;
             final int cLo = lo + (int) ((long) nSeq * t / T);
             final int cHi = lo + (int) ((long) nSeq * (t + 1) / T);
             final boolean[] oc = new boolean[P];
@@ -773,8 +777,10 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
                 }
             }
             occ[t] = oc; first[t] = fs; last[t] = ls; maxGap[t] = mg; uSum[t] = us;
+            if (CHUNK_LOG) { cStart[t] = chunkStart; cEnd[t] = System.nanoTime(); cThread[t] = Thread.currentThread().getId(); }
         });
         Prof.stop("maint.chunkScan", p1);
+        if (CHUNK_LOG) logChunks(lo, nSeq, T, phase1Start, System.nanoTime(), cStart, cEnd, cThread);
 
         long[] p2 = Prof.start();
         runParallelIndexed(P, pi -> {
@@ -785,6 +791,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
                 if (!occ[t][pi]) continue;
                 int f = first[t][pi], l = last[t][pi], g = maxGap[t][pi];
                 int gapIn = (prevLast == -1) ? (f + 1) : (f - prevLast);   // cross-chunk (or first-ever) gap
+                if (FAULT == 22 && any) gapIn = 0;                        // FAULT 22: the gap between two chunks is lost
                 if (gapIn > maxP) maxP = gapIn;
                 if (g > maxP) maxP = g;                                    // largest gap WITHIN the chunk
                 prevLast = l; newLast = l; add += uSum[t][pi]; any = true;
@@ -792,6 +799,40 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
             if (any) { p.utility += add; p.maxInnerPeriod = maxP; p.lastSeqId = newLast; }
         });
         Prof.stop("maint.mergeChunks", p2);
+    }
+
+    /**
+     * Per-chunk timing of the maintenance traversal, for measuring load imbalance between chunks. Off unless the JVM runs with
+     * {@code -Dmaint.chunkLog=true}; the flag is a static final constant, so with it off the timing code is never executed.
+     * One line per chunk and one per batch are kept in memory and printed at {@link #close}, outside every phase clock:
+     * <pre>
+     *   CHUNK  instance batch T chunk thread sequences items start_ns duration_ns
+     *   PHASE1 instance batch T sequences items wall_ns
+     * </pre>
+     * {@code instance} numbers the miners of one JVM in creation order, {@code batch} counts the maintained batches of that
+     * miner from 1, {@code start_ns} is relative to the start of the batch's traversal, and {@code items} counts the item
+     * occurrences of the chunk's sequences (the traversal's input size).
+     */
+    public static final boolean CHUNK_LOG = Boolean.getBoolean("maint.chunkLog");
+    private static final java.util.concurrent.atomic.AtomicInteger INSTANCES = new java.util.concurrent.atomic.AtomicInteger();
+    private int chunkLogInstance = -1, chunkLogBatch = 0;
+    private StringBuilder chunkLogLines;
+
+    private void logChunks(int lo, int nSeq, int T, long phase1Start, long phase1End, long[] cStart, long[] cEnd, long[] cThread) {
+        if (chunkLogLines == null) { chunkLogLines = new StringBuilder(); chunkLogInstance = INSTANCES.incrementAndGet(); }
+        chunkLogBatch++;
+        final int[] eventItemStart = data.eventItemStart, seqEventStart = data.seqEventStart;
+        long allItems = 0;
+        for (int t = 0; t < T; t++) {
+            int cLo = lo + (int) ((long) nSeq * t / T), cHi = lo + (int) ((long) nSeq * (t + 1) / T);
+            long items = eventItemStart[seqEventStart[cHi]] - eventItemStart[seqEventStart[cLo]];
+            allItems += items;
+            chunkLogLines.append("CHUNK\t").append(chunkLogInstance).append('\t').append(chunkLogBatch).append('\t').append(T)
+                    .append('\t').append(t).append('\t').append(cThread[t]).append('\t').append(cHi - cLo).append('\t').append(items)
+                    .append('\t').append(cStart[t] - phase1Start).append('\t').append(cEnd[t] - cStart[t]).append('\n');
+        }
+        chunkLogLines.append("PHASE1\t").append(chunkLogInstance).append('\t').append(chunkLogBatch).append('\t').append(T)
+                .append('\t').append(nSeq).append('\t').append(allItems).append('\t').append(phase1End - phase1Start).append('\n');
     }
 
     // =====================================================================
@@ -896,6 +937,15 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         return out;
     }
 
+    /** {tracked patterns, tracked patterns holding an occurrence list, summed length of those lists}. Read it after a batch
+     *  and before the query. Lists exist only with {@link #rescanRegularity}; under the tail-only update the last two are 0.
+     *  The length counts stored sequence ids, not the array capacity. */
+    public long[] occurrenceListStats() {
+        long withList = 0, total = 0;
+        for (Pat p : pats) if (p instanceof OccPat) { withList++; total += ((OccPat) p).occN; }
+        return new long[]{pats.length, withList, total};
+    }
+
     /** Fill {@code w.best} = {patIdx -> exact max-measure utility of that pattern in sequence s}. */
     private void traverse(int s, TrieWs w) {
         w.best.clear(); w.memo.clear();
@@ -907,7 +957,9 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
             int ge = firstEv + e, p0 = eventItemStart[ge], p1 = eventItemStart[ge + 1];
             for (int pos = p0; pos < p1; pos++) {
                 TNode c = trieRoot.sCh.get(items[pos]);
-                if (c != null) explore(c, e, pos - p0, utils[pos], w, firstEv, evCount);
+                if (c == null) continue;
+                if (FAULT == 23) exploreMemoOnNodeOnly(c, e, pos - p0, utils[pos], w, firstEv, evCount);
+                else explore(c, e, pos - p0, utils[pos], w, firstEv, evCount);
             }
         }
     }
@@ -936,6 +988,32 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
                 }
             }
         }
+    }
+
+    /** FAULT 23 only: {@link #explore} with a dominance memo keyed on the trie node alone instead of (node, event, item
+     *  position), so a state is pruned by a better state of the same prefix ending in another event. Never runs otherwise.
+     *  (Dropping only the item position would change nothing: the items of an event are distinct, so a node reaches one
+     *  position per event.) */
+    private void exploreMemoOnNodeOnly(TNode node, int e, int j, long acc, TrieWs w, int firstEv, int evCount) {
+        long key = (long) node.id << 32;
+        if (w.memo.dominated(key, acc)) return;
+        if (node.patIdx >= 0) w.best.putMax(node.patIdx, acc);
+        final int[] eventItemStart = data.eventItemStart, items = data.items;
+        final long[] utils = data.utils;
+        final int ge = firstEv + e, p0 = eventItemStart[ge], p1 = eventItemStart[ge + 1];
+        if (node.iCh != null)
+            for (int pos = p0 + j + 1; pos < p1; pos++) {
+                TNode c = node.iCh.get(items[pos]);
+                if (c != null) exploreMemoOnNodeOnly(c, e, pos - p0, acc + utils[pos], w, firstEv, evCount);
+            }
+        if (node.sCh != null)
+            for (int e2 = e + 1; e2 < evCount; e2++) {
+                int ge2 = firstEv + e2, q0 = eventItemStart[ge2], q1 = eventItemStart[ge2 + 1];
+                for (int pos = q0; pos < q1; pos++) {
+                    TNode c = node.sCh.get(items[pos]);
+                    if (c != null) exploreMemoOnNodeOnly(c, e2, pos - q0, acc + utils[pos], w, firstEv, evCount);
+                }
+            }
     }
 
     /**
@@ -1049,6 +1127,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         final int firstEv = seqEventStart[seqId];
         final int evCount = seqEventStart[seqId + 1] - firstEv;
         final int L = item.length;
+        final boolean keepFirst = FAULT == 24;   // FAULT 24: a position keeps the first utility reaching it, not the largest
         Workspace w = ws.get();
         IntLongHashMap cur = w.frontA, nxt = w.frontB;
         cur.clear();
@@ -1073,7 +1152,10 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
                     int ge = firstEv + e, p0 = eventItemStart[ge], p1 = eventItemStart[ge + 1];
                     int startJ = (iExt && e == pe) ? pj + 1 : 0;
                     for (int j = startJ; j < p1 - p0; j++)
-                        if (items[p0 + j] == itk) nxt.putMax((e << J_BITS) | j, acc + utils[p0 + j]);
+                        if (items[p0 + j] == itk) {
+                            int pk = (e << J_BITS) | j;
+                            if (!keepFirst || nxt.get(pk, Long.MIN_VALUE) == Long.MIN_VALUE) nxt.putMax(pk, acc + utils[p0 + j]);
+                        }
                 }
             }
             if (nxt.isEmpty()) { if (COUNT) matchMisses.increment(); return Long.MIN_VALUE; }
@@ -1313,6 +1395,11 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
 
     @Override public void close() {
         if (pool != null) { pool.shutdown(); pool = null; }
+        if (CHUNK_LOG && chunkLogLines != null) {
+            System.out.print("# chunk log of " + label + " (instance " + chunkLogInstance + ", " + numThreads + " threads)\n" + chunkLogLines);
+            System.out.flush();
+            chunkLogLines = null;
+        }
     }
 
     @Override public void hintTotalSequences(int totalN) { this.hintedTotalN = totalN; }
@@ -1385,7 +1472,9 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * like an aborted attempt (both exact; caught by the reserve check); 15: {@link HeavyBound} returns 2^d with repeated
      * items ignored (caught by the brute-force bound check); 20: with {@link #rescanRegularity}, the last new occurrence of a
      * pattern in a batch is dropped from its list; 21: with {@link #rescanRegularity}, the lists built after seeding miss the
-     * first chunk of D_old (both caught by test.RescanCheck).
+     * first chunk of D_old (both caught by test.RescanCheck); 22: the maintenance merge loses the gap between two chunks;
+     * 23: the trie traversal's dominance memo keys on the trie node alone, ignoring the end event; 24: the rematch frontier keeps the
+     * first utility reaching a position instead of the largest (22-24 caught by test.EmbeddingEnumerationCheck).
      */
     public static int FAULT = 0;
 

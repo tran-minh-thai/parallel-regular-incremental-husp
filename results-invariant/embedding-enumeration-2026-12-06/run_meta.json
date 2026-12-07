@@ -1,0 +1,17 @@
+{
+ "tool": "src/main/java/test/EmbeddingEnumerationCheck.java",
+ "tool_sha256": "fe21addd61a2efa4f378866ee1e29c1acdff739fa13e4ccc380d0c26754564dc",
+ "algorithm_sha256": "eb6b96a41468f59b1ccb1f4d2562d2f0e887eb92186246fbd2cd2c6286433fb8",
+ "git_commit": "54be3b5de1ffdb1c2c0698ddb34224f93d0fe102",
+ "tree": "clean",
+ "commands": [
+  "javac --release 11 -d <out> $(find src/main/java -name '*.java')",
+  "java -Xmx4g -cp <out> test.EmbeddingEnumerationCheck 500   (compiled from the tracked sources of git_commit only)",
+  "java -Xmx4g -Dfault=N -cp <out> test.EmbeddingEnumerationCheck 150   for N in 22, 23, 24 (each must fail; output_faultN.txt)"
+ ],
+ "java": "openjdk version \"25.0.4.1\" 2026-08-18 LTS",
+ "machine": "development machine (invariant result: query answers compared with a brute-force reference)",
+ "date": "2026-12-06",
+ "result": "policies=5 compared-queries=21795 with-non-empty-reference=21675 failing=0 {} PASS",
+ "note": "the first write of output.txt into the synced folder left an empty file; the clean run was repeated into a local directory and copied, byte-compared"
+}

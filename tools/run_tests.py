@@ -4,10 +4,13 @@ deliberate defect, each with the outcome it must produce.
 
     python3 tools/run_tests.py [--trials 150] [--compile] [--only NAME]
 
-The exactness runs use test.QueryScheduleStress: random tiny databases with multi-item events, each query
-of each policy compared with an independent brute-force enumeration. A clean run must report zero failing
-queries over a non-zero number of compared ones; a run with an injected defect must report at least one
-failing query (a defect that goes unnoticed means the check is blind). Seeds are fixed (1..trials), so the
+The exactness runs use two references on random tiny databases with multi-item events. test.QueryScheduleStress
+compares each query of each policy with the sequential static miner (algorithms.AlgoRHUSP), a separate implementation
+that shares no code with the proposal but is itself a miner (projection, per-position utility, PEU pruning).
+test.EmbeddingEnumerationCheck compares each query with a brute-force embedding enumerator that shares no code with
+any miner: it lists every embedding of every sequence and computes utilities and periods from the definitions.
+A clean run must report zero failing queries over a non-zero number of compared ones; a run with an injected defect
+must report at least one failing query (a defect that goes unnoticed means the check is blind). Seeds are fixed (1..trials), so the
 counts are reproducible. Exit status is non-zero when any outcome differs from the expected one.
 Standard library only; runs on Windows and macOS.
 """
@@ -199,6 +202,22 @@ PEU_VARIANT = [
     ("defect: the ablation returns a pattern outside the exact answer", "spurious", "fail"),
 ]
 
+# (name, fault, expected) for test.EmbeddingEnumerationCheck, 150 databases per family: "zero" = no failing query; "some" = at
+# least one. Defects 22-24 break the matching itself (chunk merge, dominance rule of the trie traversal, rematch frontier).
+EMBED = [
+    ("embedding enumerator: all policies", "", "zero"),
+    ("defect 22: the maintenance merge loses the gap between chunks", "22", "some"),
+    ("defect 23: the trie traversal's dominance memo ignores the end event", "23", "some"),
+    ("defect 24: the rematch frontier keeps the first utility of a position", "24", "some"),
+    ("defect 1 under the enumerator: discovery threshold one unit too high", "1", "some"),
+]
+
+# (name, fault, expected) for test.StateMemoryCount on SIGN: the summed occurrence-list length equals the definition-level count.
+STATE_COUNT = [
+    ("state count: occurrence lists match the definition on SIGN", "", "pass"),
+    ("defect 20 under the state count: a new occurrence dropped", "20", "fail"),
+]
+
 HEAP_VALVE = [
     ("heap valve: raw and live modes on garbage and on live data", [], "pass"),
     ("defect: live heap valve skips its collection", ["-Dheapvalve.fault=1"], "fail"),
@@ -238,7 +257,8 @@ def main(argv=None):
                       ("self-test: seed clock summary", [sys.executable, "tools/summarize_clock.py", "--self-test"]),
                       ("self-test: S1-S11 suite summary", [sys.executable, "tools/summarize_suite.py", "--self-test"]),
                       ("self-test: S1-S11 suite runner", [sys.executable, "tools/check_suite_runner.py"]),
-                      ("self-test: replacement selector", [sys.executable, "tools/select_replacement.py", "--self-test"])):
+                      ("self-test: replacement selector", [sys.executable, "tools/select_replacement.py", "--self-test"]),
+                      ("self-test: chunk imbalance summary", [sys.executable, "tools/summarize_chunks.py", "--self-test"])):
         if args.only and args.only not in name:
             continue
         p, secs = run(cmd)
@@ -471,6 +491,38 @@ def main(argv=None):
             ok = p.returncode != 0 and (df > 0 or ex > 0 or adf > 0)
         detail = "tracked %d vs %d, equal %d, differing %d, extra %d, occurring after seeding %d, answers %d vs %d, differing %d," \
                  " expected %s (%.0f s)" % (t0, t1, eq, df, ex, mv, a0, a1, adf, expected, secs)
+        results.append((name, ok, detail))
+        print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
+
+    for name, fault, expected in EMBED:
+        if args.only and args.only not in name:
+            continue
+        p, secs = run(["java", "-Xmx4g"] + (["-Dfault=" + fault] if fault else []) + ["-cp", "out", "test.EmbeddingEnumerationCheck", "150"])
+        m = re.search(r"compared-queries=(\d+) with-non-empty-reference=(\d+) failing=(\d+)", p.stdout)
+        if not m:
+            results.append((name, False, "no summary line; exit %d; %s" % (p.returncode, (p.stderr or p.stdout)[-300:])))
+            print("%-70s FAILED (no summary)" % name, flush=True)
+            continue
+        compared, nonempty, failing = map(int, m.groups())
+        ok = compared > 0 and nonempty > 0 and ((failing > 0) if expected == "some" else (failing == 0 and p.returncode == 0))
+        detail = "%d queries, %d non-empty, %d failing, expected %s (%.0f s)" % (compared, nonempty, failing, expected, secs)
+        results.append((name, ok, detail))
+        print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
+
+    for name, fault, expected in STATE_COUNT:
+        if args.only and args.only not in name:
+            continue
+        with tempfile.TemporaryDirectory() as t:
+            p, secs = run(["java", "-Xmx8g", "-Xss4m"] + (["-Dfault=" + fault] if fault else []) +
+                          ["-cp", "out", "test.StateMemoryCount", str(Path(t) / "state.tsv"), "4", "SIGN", "4", "SIGN"])
+        m = re.search(r"definition-level count over (\d+) tracked patterns: (\d+) against (\d+)", p.stdout)
+        if not m:
+            results.append((name, False, "no summary line; exit %d; %s" % (p.returncode, (p.stderr or p.stdout)[-300:])))
+            print("%-70s FAILED (no summary)" % name, flush=True)
+            continue
+        n, brute, counted = map(int, m.groups())
+        ok = n > 0 and ((p.returncode == 0 and brute == counted) if expected == "pass" else (p.returncode != 0 and brute != counted))
+        detail = "%d patterns, definition %d, counted %d, expected %s (%.0f s)" % (n, brute, counted, expected, secs)
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
     return report(results)

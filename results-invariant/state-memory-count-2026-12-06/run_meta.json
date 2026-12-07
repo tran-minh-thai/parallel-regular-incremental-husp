@@ -1,0 +1,17 @@
+{
+ "tool": "src/main/java/test/StateMemoryCount.java",
+ "tool_sha256": "e072588249628d15b97ba61473cac0cdd011c4b8554a0e1d6dbd8c0c12586d12",
+ "reference_sha256": {"src/main/java/test/BruteForce.java": "c2ad3d9329eeb57fb3379ea8508e5e1ecf8a81b0be181608a5ea74d428f2da48"},
+ "algorithm_sha256": "eb6b96a41468f59b1ccb1f4d2562d2f0e887eb92186246fbd2cd2c6286433fb8",
+ "git_commit": "54be3b5de1ffdb1c2c0698ddb34224f93d0fe102",
+ "tree": "clean",
+ "commands": [
+  "javac --release 11 -d <out> $(find src/main/java -name '*.java')",
+  "java -Xmx12g -Xss4m -cp <out> test.StateMemoryCount <artifact>/state_memory.tsv 8 SIGN,LEVIATHAN,BIBLE,C8T1S5I8N5K 4,64 SIGN LEVIATHAN BIBLE C8T1S5I8N5K",
+  "java -Xmx8g -Xss4m -Dfault=20 -cp <out> test.StateMemoryCount <tmp>/f20.tsv 4 SIGN 4 SIGN   (must fail; output_fault20.txt)"
+ ],
+ "java": "openjdk version \"25.0.4.1\" 2026-08-18 LTS",
+ "machine": "development machine (invariant result: counts of stored values, no clock, no heap)",
+ "date": "2026-12-06",
+ "result": "PASS"
+}

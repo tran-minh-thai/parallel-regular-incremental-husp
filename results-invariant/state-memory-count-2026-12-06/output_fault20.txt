@@ -1,0 +1,3 @@
+SIGN k=4: sequences 730, tracked 748, occurrence ids 213152, state values 2244, ratio 94.988
+  definition-level count over 748 tracked patterns: 215396 against 213152 -> MISMATCH
+FAIL
