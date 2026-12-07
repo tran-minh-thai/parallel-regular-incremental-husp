@@ -33,12 +33,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = re.compile(r"^# chunk log of (\S+) \(instance (\d+), (\d+) threads\)$")
-FAULT = 0          # self-test only: 1 keeps the warm-up miner; 2 divides the thread mean by the threads seen, not P
+FAULT = 0          # self-test only: 1 keeps the warm-up miner; 2 divides the thread mean by the threads seen, not P;
+                   # 3 formats the cell id from the raw ledger fields instead of the runner's t<threads>-r<rep>
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import campaign    # noqa: E402  the runner names each cell log; one definition of that name, not two
 
 
 def cell_id(row):
-    pol = "+".join(p.split("-")[0] for p in row["policies"].split(","))
-    return "%s-%s-%s-%s-%s" % (row["experiment"], row["schedule"], pol, row["threads"], row["rep"])
+    """The id the campaign runner put in the cell's log name (the ledger keeps threads and rep as bare integers)."""
+    if FAULT == 3:
+        pol = "+".join(p.split("-")[0] for p in row["policies"].split(","))
+        return "%s-%s-%s-%s-%s" % (row["experiment"], row["schedule"], pol, row["threads"], row["rep"])
+    return campaign.cell_id(dict(row, threads=int(row["threads"]), rep=int(row["rep"])))
 
 
 def parse_log(text):
@@ -167,7 +174,7 @@ def self_test():
         rows = []
         for exp, logged in (("CB", True), ("CB0", False)):
             row = {"key": exp + "|D|S1|suite|t4|r0", "experiment": exp, "dataset": "D", "schedule": "S1", "policies": "suite",
-                   "threads": "t4", "rep": "r0", "status": "OK", "run_dir": "res/run_" + exp, "started": "2026-12-06T10:00:00"}
+                   "threads": "4", "rep": "0", "status": "OK", "run_dir": "res/run_" + exp, "started": "2026-12-06T10:00:00"}
             rows.append(row)
             text = "# java ...\n"
             if logged:
@@ -183,7 +190,9 @@ def self_test():
                 for c, (th, d) in enumerate([("a", 20), ("a", 20), ("b", 20), ("b", 20)]):
                     text += "CHUNK\t2\t2\t4\t%d\t%s\t5\t10\t0\t%d\n" % (c, th, d)
                 text += "PHASE1\t2\t2\t4\t20\t40\t40\n"
-            (tmp / "res" / "logs" / ("20261206_100000_%s_D.log" % cell_id(row))).write_text(text, encoding="utf-8")
+            # the name the runner writes (as on the measurement machine: <start>_SUITE-CB-S1-suite-t16-r0_SIGN.log), spelled
+            # out here rather than built with cell_id(), so a mismatch between the two shows up as a missing log
+            (tmp / "res" / "logs" / ("20261206_100000_%s-S1-suite-t4-r0_D.log" % exp)).write_text(text, encoding="utf-8")
             rd = tmp / row["run_dir"]
             rd.mkdir(parents=True)
             vals = [110] if logged else [100, 100, 100]        # one measured miner in the logged cell
@@ -222,6 +231,10 @@ def self_test():
     per2, _, _, _ = run(2)
     caught = per2["D"]["I_thread"] != v["I_thread"]
     print("%s fault 2 (thread mean over threads seen) caught: %s" % ("ok  " if caught else "FAIL", per2["D"]["I_thread"]))
+    ok &= caught
+    _, _, probs3, _ = run(3)
+    caught = any(p.startswith("no log for cell") for p in probs3)
+    print("%s fault 3 (cell id from the raw ledger fields) caught: %s" % ("ok  " if caught else "FAIL", probs3))
     ok &= caught
     FAULT = 0
     print("self-test %s" % ("PASS" if ok else "FAIL"))
