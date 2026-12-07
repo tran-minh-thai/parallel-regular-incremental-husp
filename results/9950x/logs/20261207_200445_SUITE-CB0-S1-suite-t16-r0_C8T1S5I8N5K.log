@@ -1,0 +1,18 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=16 -Dsuite.algos=P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-CB0-S1-suite-t16-r0-C8T1S5I8N5K -cp out test.ExperimentOfficial --absolute --only=C8T1S5I8N5K --scenarios=S1
+# commit 55a095ca2e425efbe0766f6275f5fa6ab245080b
+### --only: partial run of 1 dataset(s): [C8T1S5I8N5K] ###
+### RUN DIR -> results/9950x/suite/run_20261207_200445_SUITE-CB0-S1-suite-t16-r0-C8T1S5I8N5K_8b7ef438
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261207_200445_SUITE-CB0-S1-suite-t16-r0-C8T1S5I8N5K_8b7ef438 ###
+### thread sweep (pinned) = [16] | best T = 16 ###
+   [items C8T1S5I8N5K] 68240 distinct, largest id in file 4999999, renumbered to 1..68240
+   [stats C8T1S5I8N5K] N=47132 distinctItems=68240 avgLen=18.8 maxLen=94 avgEvents=2.4 maxEvents=10 totalUtil=47416411
+
+### ABSOLUTE maxReg: B = 2827 sequences (declared; constant at every batch) ###
+
+========== C8T1S5I8N5K | 47132 sequences | ?=0.0010 ?=0.06 | recall=SKIPPED (N>40000) | best T=16 (machine has 32) ==========
+-- S1 Scalability (distribution A) --
+   [S1-scalability  A-Uniform  P-RIncHUSP      T=16]    128 ms |   275.9 MB | HS=5612 SHS=0
+   ?? Speedup ??  T :  ms  | S(p) | E(p)
+                16 :    128 | 1.00 | 0.06
+   S3 HS invariance across T: OK ([5612])
+### DONE. dir: results\9950x\suite\run_20261207_200445_SUITE-CB0-S1-suite-t16-r0-C8T1S5I8N5K_8b7ef438 ###
