@@ -1,0 +1,11 @@
+dataset,scenario,distribution,algorithm,mu,minUtilRatio,maxRegRatio,threads,n_batches,iteration,runtime_ms,build_ms,incr_ms,disc_ms,peak_mb,hs_count,shs_count,recall,status,seed_mb,incr_mb,disc_mb,tracked_seed,tracked,oracle_size,oracle_hits,abs_b
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,1,3164,698,195,2270,3013.70,27,0,,OK,1542.97,1419.13,3013.70,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,2,3229,728,135,2366,3541.78,27,0,,OK,1403.06,2037.94,3541.78,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,3,3245,732,145,2367,2928.45,27,0,,OK,1485.20,2222.84,2928.45,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,4,3418,701,141,2576,2835.28,27,0,,OK,1483.21,2366.32,2835.28,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,5,3235,721,144,2370,2969.08,27,0,,OK,1408.80,2173.73,2969.08,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,6,3426,697,142,2587,3355.48,27,0,,OK,1442.27,1938.15,3355.48,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,7,3379,724,166,2489,2626.41,27,0,,OK,1466.24,2282.05,2626.41,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,8,3256,674,129,2453,2986.16,27,0,,OK,1802.61,1765.33,2986.16,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,9,3391,736,138,2517,2834.15,27,0,,OK,1430.41,2310.81,2834.15,29,29,-1,-1,297000
+KOSARAK,S1-scalability,A-Uniform,P-RIncHUSP,trie,0.015,0.3,16,4,10,3282,708,133,2441,2759.17,27,0,,OK,1428.21,2313.70,2759.17,29,29,-1,-1,297000

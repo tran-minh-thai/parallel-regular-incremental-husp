@@ -1,0 +1,18 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=16 -Dsuite.algos=P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-CB0-S1-suite-t16-r1-KOSARAK -cp out test.ExperimentOfficial --absolute --only=KOSARAK --scenarios=S1
+# commit 23887970bcc696e1d46495998a7b51b4ccb1c86d
+### --only: partial run of 1 dataset(s): [KOSARAK] ###
+### RUN DIR -> results/9950x/suite/run_20261207_210252_SUITE-CB0-S1-suite-t16-r1-KOSARAK_ae836049
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261207_210252_SUITE-CB0-S1-suite-t16-r1-KOSARAK_ae836049 ###
+### thread sweep (pinned) = [16] | best T = 16 ###
+   [items KOSARAK] 41270 distinct, largest id in file 41270, already 1..n, kept
+   [stats KOSARAK] N=990002 distinctItems=41270 avgLen=8.1 maxLen=2498 avgEvents=8.1 maxEvents=2498 totalUtil=385921994
+
+### ABSOLUTE maxReg: B = 297000 sequences (declared; constant at every batch) ###
+
+========== KOSARAK [S1 ONLY] | 990002 sequences | ?=0.0150 ?=0.30 | recall=SKIPPED (N>40000) | best T=16 (machine has 32) ==========
+-- S1 Scalability (distribution A) --
+   [S1-scalability  A-Uniform  P-RIncHUSP      T=16]   3269 ms |  2759.2 MB | HS=27 SHS=0
+   ?? Speedup ??  T :  ms  | S(p) | E(p)
+                16 :   3269 | 1.00 | 0.06
+   S3 HS invariance across T: OK ([27])
+### DONE. dir: results\9950x\suite\run_20261207_210252_SUITE-CB0-S1-suite-t16-r1-KOSARAK_ae836049 ###
