@@ -1,0 +1,18 @@
+# java -Xmx32g -Xss4m -Dsuite.threads=16 -Dsuite.algos=P-RIncHUSP -Dsuite.out=results/9950x/suite -Dsuite.cell=SUITE-CB0-S1-suite-t16-r1-FIFA -cp out test.ExperimentOfficial --absolute --only=FIFA --scenarios=S1
+# commit e664184b3aac2af966d757ab860cc3b0ac55fbdd
+### --only: partial run of 1 dataset(s): [FIFA] ###
+### RUN DIR -> results/9950x/suite/run_20261207_204649_SUITE-CB0-S1-suite-t16-r1-FIFA_24373585
+### PARALLEL EXPERIMENT | 1 datasets | fresh run | dir=results/9950x/suite/run_20261207_204649_SUITE-CB0-S1-suite-t16-r1-FIFA_24373585 ###
+### thread sweep (pinned) = [16] | best T = 16 ###
+   [items FIFA] 2990 distinct, largest id in file 3462, renumbered to 1..2990
+   [stats FIFA] N=20450 distinctItems=2990 avgLen=36.2 maxLen=100 avgEvents=36.2 maxEvents=100 totalUtil=42781841
+
+### ABSOLUTE maxReg: B = 6135 sequences (declared; constant at every batch) ###
+
+========== FIFA [S1 ONLY] | 20450 sequences | ?=0.0500 ?=0.30 | oracle(RHusp)=127 | best T=16 (machine has 32) ==========
+-- S1 Scalability (distribution A) --
+   [S1-scalability  A-Uniform  P-RIncHUSP      T=16]   4630 ms |   813.9 MB | HS=127 SHS=0 | recall=1.0000
+   ?? Speedup ??  T :  ms  | S(p) | E(p)
+                16 :   4630 | 1.00 | 0.06
+   S3 HS invariance across T: OK ([127])
+### DONE. dir: results\9950x\suite\run_20261207_204649_SUITE-CB0-S1-suite-t16-r1-FIFA_24373585 ###
