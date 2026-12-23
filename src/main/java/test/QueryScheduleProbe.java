@@ -47,8 +47,8 @@ import java.util.Map;
  *
  * <p>Output goes to {@code results-probe/<timestamp>_<dataset>/}: {@code run_meta.json} (command,
  * commit, tree state, source and data hashes, environment), {@code exactness.csv} (counts only) and
- * {@code timing_feasibility.csv}. Without {@code -Dwarmup=true} the first policy of the JVM pays the JIT warm-up
- * on its first query. Timings from the development machine decide whether a mechanism is worth building, nothing more.
+ * {@code timing_feasibility.csv}. Without {@code -Dwarmup=true} or {@code -Dwarmrounds=N} the first policy of the
+ * JVM pays the JIT warm-up on its first query. Timings from the development machine decide whether a mechanism is worth building, nothing more.
  * Exit status is non-zero when any query disagrees with the oracle or no query could be compared.
  */
 public class QueryScheduleProbe {
@@ -136,7 +136,14 @@ public class QueryScheduleProbe {
             tm.write("dataset,policy,batches,schedule,fault,query,after_batch,ingest_ms,query_ms,"
                     + "discovery_mine_ms,rebuild_ms,seed_ms\n");
             final long limitS = Long.getLong("limit", 0);         // per-policy time limit, reference excluded
-            for (String policy : policies) {
+            // -Dwarmrounds=N: run the whole policy list N times on the same schedule before the measured round, results
+            // discarded. For cells of a fraction of a second the JIT state, not the policy, would decide the time otherwise.
+            final int warmRounds = Integer.getInteger("warmrounds", 0);
+            List<String> order = new ArrayList<>();
+            for (int i = 0; i <= warmRounds; i++) order.addAll(java.util.Arrays.asList(policies));
+            for (int run = 0; run < order.size(); run++) {
+                final String policy = order.get(run);
+                final boolean discarded = run < warmRounds * policies.length;
                 Thread dog = null;
                 if (limitS > 0) {
                     final String pol = policy;
@@ -181,12 +188,12 @@ public class QueryScheduleProbe {
                     }
                     if (!oracle.containsKey(b)) oracle.put(b, new HashMap<>());
                     int[] d = isReference ? new int[4] : diff(res, oracle.get(b));
-                    if (!isReference) {
+                    if (!isReference && !discarded) {
                         compared++;
                         if (d[0] + d[1] + d[2] + d[3] > 0) failing++;
                     }
                     AlgoPRIncHUSP p = (m instanceof AlgoPRIncHUSP) ? (AlgoPRIncHUSP) m : null;
-                    ex.write(String.join(",", tag, policy, "" + batches.size(), schedule, "" + AlgoPRIncHUSP.FAULT,
+                    if (!discarded) ex.write(String.join(",", tag, policy, "" + batches.size(), schedule, "" + AlgoPRIncHUSP.FAULT,
                             "" + q, "" + b, "" + n, "" + oracle.get(b).size(), "" + res.size(),
                             "" + d[0], "" + d[1], "" + d[2], "" + d[3],
                             p == null ? "" : "" + p.lastQueryIncrementSeqs,
@@ -228,12 +235,12 @@ public class QueryScheduleProbe {
                             p == null || !p.windowGate || !p.lastBoundGated ? "" : "window",
                             p == null || !p.windowGate || p.lastSelectorB == 0 ? "" : "" + p.lastSelectorB,
                             "" + qNodes, "" + qGc) + "\n");
-                    tm.write(String.join(",", tag, policy, "" + batches.size(), schedule, "" + AlgoPRIncHUSP.FAULT,
+                    if (!discarded) tm.write(String.join(",", tag, policy, "" + batches.size(), schedule, "" + AlgoPRIncHUSP.FAULT,
                             "" + q, "" + b, "" + ingestMs, "" + queryMs,
                             p == null ? "" : "" + p.lastQueryMineMs,
                             p == null ? "" : "" + p.lastQueryRebuildMs,
                             q == 0 ? "" + seedMs : "") + "\n");
-                    System.out.printf("  %-6s q%-2d after b%-2d N=%-6d oracle=%-6d got=%-6d miss=%d extra=%d "
+                    if (!discarded) System.out.printf("  %-6s q%-2d after b%-2d N=%-6d oracle=%-6d got=%-6d miss=%d extra=%d "
                                     + "uErr=%d pErr=%d  ingest=%dms query=%dms%s%n",
                             policy, q, b, n, oracle.get(b).size(), res.size(), d[0], d[1], d[2], d[3],
                             ingestMs, queryMs, p == null ? ""
@@ -429,7 +436,7 @@ public class QueryScheduleProbe {
     private static void writeMeta(File dir, String[] args, String seqFile, String euiFile, int threads)
             throws Exception {
         StringBuilder props = new StringBuilder();
-        for (String key : new String[]{"fault", "threads", "dold", "oracle", "limit", "out", "cell", "kind", "warmup",
+        for (String key : new String[]{"fault", "threads", "dold", "oracle", "limit", "out", "cell", "kind", "warmup", "warmrounds",
                 "selectorRate", "selectorRateFile"})
             if (System.getProperty(key) != null) props.append("-D").append(key).append('=').append(System.getProperty(key)).append(' ');
         String src = "src/main/java/";

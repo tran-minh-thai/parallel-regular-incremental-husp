@@ -2,7 +2,7 @@
 """Run the two measurement-machine blocks of a runbook verbatim under PowerShell, with fake tools, on throw-away
 git repositories, and check what they do.
 
-    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan|s8r|bl|bx]
+    python3 tools/check_runbook_blocks.py <runbook.txt> <run-status report.ps1> <scratch dir> [--only main|followup|resume2|reserve|budget|selector|gate|clock|suite|renumber|replacement|rescan|s8r|bl|bx|rv]
 
 The main block is the one whose header (within six lines above its "& {") names E2R; the follow-up block is the
 one whose header names E2G; the pinned resume block is the one whose header names the pinned code "src a7bc247"; the reserve block is the one
@@ -706,9 +706,9 @@ def check_rescan_block(block, report, base, check):
     check(any("STOPPED at fifa setup" in l for l in log) and not calls, "%s E: running java stops it" % tag)
 
 
-def check_s8r_block(block, report, base, check, tag="s8r", exps=("SUITE-S8R",)):
+def check_s8r_block(block, report, base, check, tag="s8r", exps=("SUITE-S8R",), table="campaign_9950x_renumber.json"):
     """A merge-compile-test-cells block (the many-batch rescan block, the baseline re-measurement block): merge heap-guard-live,
-    compile, the tests once on the merged code, then the named experiments of the renumber cell table in order."""
+    compile, the tests once on the merged code, then the named experiments of the given cell table in order."""
 
     def fresh(name):
         T = base / name
@@ -718,7 +718,7 @@ def check_s8r_block(block, report, base, check, tag="s8r", exps=("SUITE-S8R",)):
         seed_repos(T, report, followup=False)
         seed = T / "seed"
         git("switch", "-q", "-c", "heap-guard-live", cwd=seed)
-        (seed / "experiments/campaign_9950x_renumber.json").write_text(json.dumps({"experiments": {e: {} for e in ("SUITE-S5R",) + tuple(exps)}}) + "\n")
+        (seed / "experiments" / table).write_text(json.dumps({"experiments": {e: {} for e in ("SUITE-S5R",) + tuple(exps)}}) + "\n")
         (seed / "src/main/java/A.java").write_text("class A { boolean s8r; }\n")
         git("add", "-A", cwd=seed)
         git("-c", "user.name=S", "-c", "user.email=s@x", "commit", "-q", "-m", "s8r", cwd=seed)
@@ -736,7 +736,7 @@ def check_s8r_block(block, report, base, check, tag="s8r", exps=("SUITE-S8R",)):
         git("commit", "-q", "-m", "campaign results", cwd=c)
         return T, c
 
-    cells = ["py tools/campaign.py --config experiments/campaign_9950x_renumber.json run --exp %s" % e for e in exps]
+    cells = ["py tools/campaign.py --config experiments/%s run --exp %s" % (table, e) for e in exps]
     cell = cells[0]
     T, c = fresh(tag + "_A")
     r, calls, log = run_block(T, block, reserve_subs(T), {})
@@ -763,7 +763,7 @@ def main(argv=None):
     ap.add_argument("runbook")
     ap.add_argument("report")
     ap.add_argument("scratch")
-    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan", "s8r", "bl", "bx"))
+    ap.add_argument("--only", choices=("main", "followup", "resume2", "reserve", "budget", "selector", "gate", "clock", "suite", "renumber", "replacement", "rescan", "s8r", "bl", "bx", "rv"))
     args = ap.parse_args(argv)
     lines = Path(args.runbook).read_text(encoding="utf-8").splitlines()
     base = Path(args.scratch).resolve()
@@ -799,6 +799,10 @@ def main(argv=None):
         check_s8r_block(find_block(lines, "SUITE-BL"), Path(args.report), base, check, "bl", ("SUITE-BL", "SUITE-MU"))
     if args.only in (None, "bx"):
         check_s8r_block(find_block(lines, "SUITE-BX"), Path(args.report), base, check, "bx", ("SUITE-BX",))
+    if args.only in (None, "rv"):
+        check_s8r_block(find_block(lines, "RV-FINAL"), Path(args.report), base, check, "rv",
+                        ("RV-SPLIT", "RV-FINAL", "RV-EVERY", "RV-HEAP-P --exp RV-HEAP-F --interleave", "RV-LOW", "RV-KEEP"),
+                        "campaign_9950x_review.json")
     if args.only in (None, "s8r"):
         check_s8r_block(find_block(lines, "SUITE-S8R"), Path(args.report), base, check)
     if args.only in (None, "renumber"):

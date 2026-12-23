@@ -1,0 +1,686 @@
+{
+  "about": "Measurements asked for by the review of the first revision: cost against the number of batches when the query schedule and the scheduler are the same for both sides (RV-EVERY, RV-FINAL, RV-KEEP), heap while the database grows (RV-HEAP-P, RV-HEAP-F), utility thresholds below the declared one (RV-LOW), and the comparison of S2 again with the query time split into its two parts (RV-SPLIT). Same machine, environment lock, output directory and ledger as the earlier campaigns.",
+  "out": "results/9950x",
+  "branch": "campaign-9950x",
+  "status_project": "07_RegIncHUSPM_Parallel",
+  "jvm": [
+    "-Xmx32g",
+    "-Xss4m"
+  ],
+  "threads": 16,
+  "selector_rate": 100000000.0,
+  "schedules": {
+    "Q2": {
+      "dold": "0.25",
+      "batches": 2,
+      "every": "every"
+    },
+    "E2": {
+      "dold": "0.25",
+      "batches": 2,
+      "every": "final"
+    },
+    "Q4": {
+      "dold": "0.25",
+      "batches": 4,
+      "every": "every"
+    },
+    "E4": {
+      "dold": "0.25",
+      "batches": 4,
+      "every": "final"
+    },
+    "Q8": {
+      "dold": "0.25",
+      "batches": 8,
+      "every": "every"
+    },
+    "E8": {
+      "dold": "0.25",
+      "batches": 8,
+      "every": "final"
+    },
+    "Q16": {
+      "dold": "0.25",
+      "batches": 16,
+      "every": "every"
+    },
+    "E16": {
+      "dold": "0.25",
+      "batches": 16,
+      "every": "final"
+    },
+    "Q32": {
+      "dold": "0.25",
+      "batches": 32,
+      "every": "every"
+    },
+    "E32": {
+      "dold": "0.25",
+      "batches": 32,
+      "every": "final"
+    },
+    "Q64": {
+      "dold": "0.25",
+      "batches": 64,
+      "every": "every"
+    },
+    "E64": {
+      "dold": "0.25",
+      "batches": 64,
+      "every": "final"
+    }
+  },
+  "datasets": {
+    "SIGN": {
+      "delta": "0.005",
+      "B": 21
+    },
+    "LEVIATHAN": {
+      "delta": "0.005",
+      "B": 175
+    },
+    "BIBLE": {
+      "delta": "0.005",
+      "B": 1091
+    },
+    "C8T1S5I8N5K": {
+      "delta": "0.001",
+      "B": 2827
+    },
+    "ONLINE-RETAIL-II-H": {
+      "delta": "0.0002",
+      "B": 68
+    },
+    "DUNNHUMBY-H": {
+      "delta": "0.0002",
+      "B": 151
+    },
+    "DUNNHUMBY-HW": {
+      "delta": "0.0002",
+      "B": 2430
+    },
+    "TAFENG-CW": {
+      "delta": "0.0002",
+      "B": 11083
+    },
+    "HM-CW-TYPE-12W": {
+      "delta": "0.001",
+      "B": 159717
+    },
+    "REES46-MULTI-CW": {
+      "delta": "0.0002",
+      "B": 217714
+    },
+    "REES46-COSMETICS-CW": {
+      "delta": "0.0002",
+      "B": 13600
+    },
+    "HM-CW-TYPE": {
+      "delta": "0.001",
+      "B": 152612
+    },
+    "FIFA": {
+      "delta": "0.04",
+      "B": 6135
+    },
+    "KOSARAK": {
+      "delta": "0.015",
+      "B": 297000
+    },
+    "DUNNHUMBY-HW-COMM": {
+      "delta": "0.005",
+      "B": 2430
+    }
+  },
+  "experiments": {
+    "RV-FINAL": {
+      "about": "one query after the last batch, k batches, old part 25%; every policy once in every position; one discarded round first",
+      "pairs": [
+        [
+          "SIGN",
+          "E2"
+        ],
+        [
+          "SIGN",
+          "E4"
+        ],
+        [
+          "SIGN",
+          "E8"
+        ],
+        [
+          "SIGN",
+          "E16"
+        ],
+        [
+          "SIGN",
+          "E32"
+        ],
+        [
+          "SIGN",
+          "E64"
+        ],
+        [
+          "LEVIATHAN",
+          "E2"
+        ],
+        [
+          "LEVIATHAN",
+          "E4"
+        ],
+        [
+          "LEVIATHAN",
+          "E8"
+        ],
+        [
+          "LEVIATHAN",
+          "E16"
+        ],
+        [
+          "LEVIATHAN",
+          "E32"
+        ],
+        [
+          "LEVIATHAN",
+          "E64"
+        ],
+        [
+          "BIBLE",
+          "E2"
+        ],
+        [
+          "BIBLE",
+          "E4"
+        ],
+        [
+          "BIBLE",
+          "E8"
+        ],
+        [
+          "BIBLE",
+          "E16"
+        ],
+        [
+          "BIBLE",
+          "E32"
+        ],
+        [
+          "BIBLE",
+          "E64"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "E2"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "E4"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "E8"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "E16"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "E32"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "E64"
+        ]
+      ],
+      "policies": [
+        "remine-nogc",
+        "keep-nogc",
+        "bud3rbw",
+        "remine-nogc-steal"
+      ],
+      "reps": 4,
+      "rotate": true,
+      "oracle": "first",
+      "limit_s": 3600,
+      "props": [
+        "-DselectorRate=1e8",
+        "-Dwarmup=true",
+        "-Dwarmrounds=1"
+      ]
+    },
+    "RV-EVERY": {
+      "about": "a query after every batch, k batches, old part 25%; every policy once in every position; one discarded round first",
+      "pairs": [
+        [
+          "SIGN",
+          "Q2"
+        ],
+        [
+          "SIGN",
+          "Q4"
+        ],
+        [
+          "SIGN",
+          "Q8"
+        ],
+        [
+          "SIGN",
+          "Q16"
+        ],
+        [
+          "SIGN",
+          "Q32"
+        ],
+        [
+          "SIGN",
+          "Q64"
+        ],
+        [
+          "LEVIATHAN",
+          "Q2"
+        ],
+        [
+          "LEVIATHAN",
+          "Q4"
+        ],
+        [
+          "LEVIATHAN",
+          "Q8"
+        ],
+        [
+          "LEVIATHAN",
+          "Q16"
+        ],
+        [
+          "LEVIATHAN",
+          "Q32"
+        ],
+        [
+          "LEVIATHAN",
+          "Q64"
+        ],
+        [
+          "BIBLE",
+          "Q2"
+        ],
+        [
+          "BIBLE",
+          "Q4"
+        ],
+        [
+          "BIBLE",
+          "Q8"
+        ],
+        [
+          "BIBLE",
+          "Q16"
+        ],
+        [
+          "BIBLE",
+          "Q32"
+        ],
+        [
+          "BIBLE",
+          "Q64"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q2"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q4"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q8"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q16"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q32"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q64"
+        ]
+      ],
+      "policies": [
+        "remine-nogc",
+        "bud3rbw",
+        "remine-nogc-steal"
+      ],
+      "reps": 3,
+      "rotate": true,
+      "oracle": "first",
+      "limit_s": 3600,
+      "props": [
+        "-DselectorRate=1e8",
+        "-Dwarmup=true",
+        "-Dwarmrounds=1"
+      ]
+    },
+    "RV-KEEP": {
+      "about": "the miner without the query policy under the same schedule, in its own JVM because it can run out of memory or time on a short window; Re-mine first, as the reference of the comparison",
+      "pairs": [
+        [
+          "SIGN",
+          "Q2"
+        ],
+        [
+          "SIGN",
+          "Q4"
+        ],
+        [
+          "SIGN",
+          "Q8"
+        ],
+        [
+          "SIGN",
+          "Q16"
+        ],
+        [
+          "SIGN",
+          "Q32"
+        ],
+        [
+          "SIGN",
+          "Q64"
+        ],
+        [
+          "LEVIATHAN",
+          "Q2"
+        ],
+        [
+          "LEVIATHAN",
+          "Q4"
+        ],
+        [
+          "LEVIATHAN",
+          "Q8"
+        ],
+        [
+          "LEVIATHAN",
+          "Q16"
+        ],
+        [
+          "LEVIATHAN",
+          "Q32"
+        ],
+        [
+          "LEVIATHAN",
+          "Q64"
+        ],
+        [
+          "BIBLE",
+          "Q2"
+        ],
+        [
+          "BIBLE",
+          "Q4"
+        ],
+        [
+          "BIBLE",
+          "Q8"
+        ],
+        [
+          "BIBLE",
+          "Q16"
+        ],
+        [
+          "BIBLE",
+          "Q32"
+        ],
+        [
+          "BIBLE",
+          "Q64"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q2"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q4"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q8"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q16"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q32"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "Q64"
+        ]
+      ],
+      "policies": [
+        "remine-nogc",
+        "keep-nogc"
+      ],
+      "reps": 1,
+      "oracle": "first",
+      "limit_s": 300,
+      "props": [
+        "-DselectorRate=1e8",
+        "-Dwarmup=true"
+      ]
+    },
+    "RV-HEAP-P": {
+      "about": "heap of P-RIncHUSP per batch, first schedule, one JVM per run",
+      "kind": "java",
+      "main": "test.HeapGrowthProbe",
+      "pairs": [
+        [
+          "ONLINE-RETAIL-II-H",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-H",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-HW",
+          "S1"
+        ],
+        [
+          "TAFENG-CW",
+          "S1"
+        ],
+        [
+          "HM-CW-TYPE-12W",
+          "S1"
+        ],
+        [
+          "REES46-MULTI-CW",
+          "S1"
+        ],
+        [
+          "REES46-COSMETICS-CW",
+          "S1"
+        ],
+        [
+          "HM-CW-TYPE",
+          "S1"
+        ],
+        [
+          "FIFA",
+          "S1"
+        ],
+        [
+          "KOSARAK",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-HW-COMM",
+          "S1"
+        ]
+      ],
+      "policies": [
+        "heap"
+      ],
+      "reps": 3,
+      "limit_s": 3600,
+      "props": [
+        "-Dthreads=16",
+        "-DselectorRate=1e8"
+      ],
+      "args": [
+        "datasets/{dataset}_seq.txt",
+        "datasets/{dataset}_eui.txt",
+        "{delta}",
+        "{B}",
+        "21",
+        "0.5",
+        "bud3rbw"
+      ]
+    },
+    "RV-HEAP-F": {
+      "about": "heap of Re-mine per batch, first schedule, one JVM per run",
+      "kind": "java",
+      "main": "test.HeapGrowthProbe",
+      "pairs": [
+        [
+          "ONLINE-RETAIL-II-H",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-H",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-HW",
+          "S1"
+        ],
+        [
+          "TAFENG-CW",
+          "S1"
+        ],
+        [
+          "HM-CW-TYPE-12W",
+          "S1"
+        ],
+        [
+          "REES46-MULTI-CW",
+          "S1"
+        ],
+        [
+          "REES46-COSMETICS-CW",
+          "S1"
+        ],
+        [
+          "HM-CW-TYPE",
+          "S1"
+        ],
+        [
+          "FIFA",
+          "S1"
+        ],
+        [
+          "KOSARAK",
+          "S1"
+        ],
+        [
+          "DUNNHUMBY-HW-COMM",
+          "S1"
+        ]
+      ],
+      "policies": [
+        "heap"
+      ],
+      "reps": 3,
+      "limit_s": 3600,
+      "props": [
+        "-Dthreads=16",
+        "-DselectorRate=1e8"
+      ],
+      "args": [
+        "datasets/{dataset}_seq.txt",
+        "datasets/{dataset}_eui.txt",
+        "{delta}",
+        "{B}",
+        "21",
+        "0.5",
+        "remine-nogc"
+      ]
+    },
+    "RV-SPLIT": {
+      "about": "P-RIncHUSP only: discovery time split into enumeration and state rebuild; also a check of the times measured before the integer discovery threshold",
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S2"
+        ],
+        [
+          "LEVIATHAN",
+          "S2"
+        ],
+        [
+          "BIBLE",
+          "S2"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S2"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "limit_s": 21600,
+      "args": [
+        "--absolute"
+      ],
+      "props": [
+        "-Dsuite.threads=1,2,4,8,16",
+        "-Dsuite.algos=P-RIncHUSP,P-RIncHUSP-seq"
+      ]
+    },
+    "RV-LOW": {
+      "about": "P-RIncHUSP at the declared utility threshold, half of it and a quarter of it",
+      "kind": "suite",
+      "pairs": [
+        [
+          "SIGN",
+          "S6"
+        ],
+        [
+          "LEVIATHAN",
+          "S6"
+        ],
+        [
+          "BIBLE",
+          "S6"
+        ],
+        [
+          "C8T1S5I8N5K",
+          "S6"
+        ]
+      ],
+      "policies": [
+        "suite"
+      ],
+      "limit_s": 21600,
+      "args": [
+        "--absolute"
+      ],
+      "props": [
+        "-Dsuite.threads=1,2,4,8,16",
+        "-Dsuite.algos=P-RIncHUSP",
+        "-Dsuite.s6mult=1.0,0.5,0.25"
+      ]
+    }
+  }
+}
