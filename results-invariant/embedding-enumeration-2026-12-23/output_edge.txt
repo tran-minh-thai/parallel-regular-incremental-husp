@@ -1,0 +1,5 @@
+part=edge fault=0 threads=2 databases=502 sequences=14995 longest-sequence=4 events largest-event=2 items
+part=edge policies=7 compared-queries=31528 with-non-empty-reference=31276 failing=0 {}
+part=edge bridged-empty-chunks=0 in-batches=0 at-bound=17221 one-above-bound=19930
+part=edge threshold-one=936 no-positive-threshold=13239 thresholds-compared=25518 thresholds-wrong=0
+PASS

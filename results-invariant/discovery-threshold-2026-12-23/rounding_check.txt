@@ -1,0 +1,57 @@
+SIGN         delta 0.005 x 1    run       prefixes 112 exact product integral 0 double ceiling differs 0
+SIGN         delta 0.005 x 1.5  run       prefixes 112 exact product integral 0 double ceiling differs 0
+SIGN         delta 0.005 x 2    run       prefixes 112 exact product integral 0 double ceiling differs 0
+SIGN         delta 0.005 x 3    run       prefixes 112 exact product integral 0 double ceiling differs 0
+SIGN         delta 0.005 x 0.5  run       prefixes 112 exact product integral 0 double ceiling differs 0
+SIGN         delta 0.005 x 0.25 run       prefixes 112 exact product integral 0 double ceiling differs 0
+LEVIATHAN    delta 0.005 x 1    run       prefixes 148 exact product integral 0 double ceiling differs 0
+LEVIATHAN    delta 0.005 x 1.5  run       prefixes 148 exact product integral 0 double ceiling differs 0
+LEVIATHAN    delta 0.005 x 2    run       prefixes 148 exact product integral 0 double ceiling differs 0
+LEVIATHAN    delta 0.005 x 3    run       prefixes 148 exact product integral 0 double ceiling differs 0
+LEVIATHAN    delta 0.005 x 0.5  run       prefixes 148 exact product integral 0 double ceiling differs 0
+LEVIATHAN    delta 0.005 x 0.25 run       prefixes 148 exact product integral 0 double ceiling differs 0
+BIBLE        delta 0.005 x 1    run       prefixes 145 exact product integral 2 double ceiling differs 0
+BIBLE        delta 0.005 x 1.5  run       prefixes 145 exact product integral 1 double ceiling differs 0
+BIBLE        delta 0.005 x 2    run       prefixes 145 exact product integral 2 double ceiling differs 0
+BIBLE        delta 0.005 x 3    run       prefixes 145 exact product integral 2 double ceiling differs 0
+BIBLE        delta 0.005 x 0.5  run       prefixes 145 exact product integral 1 double ceiling differs 0
+BIBLE        delta 0.005 x 0.25 run       prefixes 145 exact product integral 1 double ceiling differs 0
+C8T1S5I8N5K  delta 0.001 x 1    run       prefixes 150 exact product integral 0 double ceiling differs 0
+C8T1S5I8N5K  delta 0.001 x 1.5  run       prefixes 150 exact product integral 0 double ceiling differs 0
+C8T1S5I8N5K  delta 0.001 x 2    run       prefixes 150 exact product integral 0 double ceiling differs 0
+C8T1S5I8N5K  delta 0.001 x 3    run       prefixes 150 exact product integral 0 double ceiling differs 0
+C8T1S5I8N5K  delta 0.001 x 0.5  run       prefixes 150 exact product integral 0 double ceiling differs 0
+C8T1S5I8N5K  delta 0.001 x 0.25 run       prefixes 150 exact product integral 0 double ceiling differs 0
+FIFA         delta 0.05  x 1    run       prefixes 150 exact product integral 8 double ceiling differs 0
+FIFA         delta 0.05  x 1.5  never run prefixes 150 exact product integral 4 double ceiling differs 4
+FIFA         delta 0.05  x 2    never run prefixes 150 exact product integral 14 double ceiling differs 0
+FIFA         delta 0.05  x 3    never run prefixes 150 exact product integral 8 double ceiling differs 8
+FIFA         delta 0.05  x 0.5  never run prefixes 150 exact product integral 4 double ceiling differs 0
+FIFA         delta 0.05  x 0.25 never run prefixes 150 exact product integral 2 double ceiling differs 0
+FIFA         delta 0.04  x 1    run       prefixes 150 exact product integral 4 double ceiling differs 0
+FIFA         delta 0.04  x 1.5  never run prefixes 150 exact product integral 1 double ceiling differs 0
+FIFA         delta 0.04  x 2    never run prefixes 150 exact product integral 4 double ceiling differs 0
+FIFA         delta 0.04  x 3    never run prefixes 150 exact product integral 4 double ceiling differs 0
+FIFA         delta 0.04  x 0.5  never run prefixes 150 exact product integral 1 double ceiling differs 0
+FIFA         delta 0.04  x 0.25 never run prefixes 150 exact product integral 1 double ceiling differs 0
+KOSARAK      delta 0.015 x 1    run       prefixes 139 exact product integral 1 double ceiling differs 0
+KOSARAK      delta 0.015 x 1.5  never run prefixes 139 exact product integral 1 double ceiling differs 0
+KOSARAK      delta 0.015 x 2    never run prefixes 139 exact product integral 1 double ceiling differs 0
+KOSARAK      delta 0.015 x 3    never run prefixes 139 exact product integral 1 double ceiling differs 0
+KOSARAK      delta 0.015 x 0.5  never run prefixes 139 exact product integral 1 double ceiling differs 0
+KOSARAK      delta 0.015 x 0.25 never run prefixes 139 exact product integral 1 double ceiling differs 0
+seed factor, ceil(lambda * minUtil): [products, integral, differ] {'0.4': [994, 201, 0], '0.7': [994, 103, 0], '0.9': [994, 103, 0], '1': [994, 994, 0], '1.5': [994, 484, 0], '2': [994, 994, 0], '3': [994, 994, 0]}
+delta 0.0002: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.0005: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.001: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.0015: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.002: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.003: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.005: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.0075: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.01: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.015: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.04: 100000 totals with an integral product, ceiling one too high at 0
+delta 0.05: 100000 totals with an integral product, ceiling one too high at 0
+witness that the two ceilings can differ: 0.07 * 100 = 7.000000000000001 -> ceiling 8 exact 7
+RESULT: at thresholds the experiments run, 0 differ; at thresholds never run, 12 differ

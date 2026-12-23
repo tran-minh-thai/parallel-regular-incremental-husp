@@ -36,7 +36,7 @@ full experiment workflow.
 | `AlgoRHUSPMinerParallel.java` | Parallel static engine from the companion study (CSR, EUCS + LA-PEU, RDLB). Used to seed `D_old`, and as the re-mining baseline | Comparison algorithms |
 | `AlgoRHUSP.java`, `AlgoRHUSPRecompute.java` | Static RHUSP mining; re-mining from scratch supplies the ground truth for recall | Oracle |
 | `AlgoRIncHUSP.java` | The sequential incremental predecessor, run at a fixed buffer factor | `RIncHusp Fix(μ)` rows |
-| `AlgoRemine.java`, `AlgoParRemine.java` | Re-mine the whole database on every batch, sequential and parallel | `Remine-static`, `ParRemine-RDLB` rows |
+| `AlgoRemine.java`, `AlgoParRemine.java` | Re-mine the whole database on every batch, sequential and parallel | `Remine-static`, `ParRemine` rows |
 | `IncrementalHUSPMiner.java` | Interface shared by every miner the runner drives | - |
 
 `USpanAlgorithm`, `HUSPULLAlgorithm` and `IncUSPMinerPlusAlgorithm` mine high-utility sequences
@@ -52,7 +52,7 @@ and scenario S10 switches them on and off:
 - **`seedPruneByFinalN`**: prune regularity at ρ·N_final rather than ρ·N_current. A gap inside `D_old`
   survives unchanged when data is appended while the threshold grows with N, so a pattern can be
   irregular now and regular once the database is complete.
-- **`discoverExact`**: mine the increment at `minUtil − θ₀`. Utility is additive over the partition,
+- **`discoverExact`**: mine the increment at `minUtil − ⌈θ₀⌉ + 1`. Utility is additive over the partition,
   so this recovers exactly the patterns that were too weak in `D_old` to be seeded.
 
 Both are needed in general: on the benchmark datasets the discovery bound does the work, while on

@@ -1,0 +1,6 @@
+SIGN release 730 SPMF 730 same position 730 (items sorted) 730 multiset equal True
+LEVIATHAN release 5834 SPMF 5834 same position 5834 (items sorted) 5834 multiset equal True
+BIBLE release 36369 SPMF 36369 same position 36369 (items sorted) 36369 multiset equal True
+FIFA release 20450 SPMF 20450 same position 20450 (items sorted) 20450 multiset equal True
+KOSARAK release 990002 SPMF 990002 same position 990002 (items sorted) 990002 multiset equal True
+C8T1S5I8N5K release 47132 SPMF 47132 same position 47132 (items sorted) 47132 multiset equal True

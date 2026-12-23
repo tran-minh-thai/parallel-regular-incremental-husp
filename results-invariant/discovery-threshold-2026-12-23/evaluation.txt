@@ -1,0 +1,53 @@
+BIBLE: cells 38, all counts equal 11, differ 27, fallbacks 0, smallest threshold (33793, 'old', ('S9', 'mu=3.0', '3.0', 'true', '0.005', '1091', '4', '9092'))
+   differing counters: {('discovery_nodes',): 27}
+   discovery_nodes: largest relative drop 0.039% at (('S6', 'd=0.0150', '1.0'), '2556', '2555'), any increase False
+   candidates: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '2084', '2084'), any increase False
+   fresh: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '141', '141'), any increase False
+   tracked: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '2514', '2514'), any increase False
+   answers: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '2141', '2141'), any increase False
+   campaign rows (distinct): reproduced 34, mismatch 3, no audit cell 1
+      ('MISMATCH', 'S7', 'r=0.0150', 0.005, '545', '4', 'P-RIncHUSP-approx', '0.40', ('14875', '1062', '709'), (('5958', '776', '709'),))
+      ('MISMATCH', 'S7', 'r=0.0300', 0.005, '1091', '4', 'P-RIncHUSP-approx', '0.40', ('57346', '4824', '2141'), (('10541', '2514', '2141'),))
+      ('MISMATCH', 'S7', 'r=0.0450', 0.005, '1636', '4', 'P-RIncHUSP-approx', '0.40', ('104421', '11412', '3646'), (('13535', '4587', '3646'),))
+      ('nokey', 'S10', 'pre-fix', 0.005, '1091', '4', 'P-RIncHUSP-approx')
+C8T1S5I8N5K: cells 37, all counts equal 33, differ 4, fallbacks 0, smallest threshold (11954, 'old', ('S9', 'mu=3.0', '3.0', 'true', '0.001', '2827', '4', '11783'))
+   differing counters: {('candidates',): 2, ('discovery_nodes', 'candidates', 'fresh', 'tracked'): 1, ('discovery_nodes', 'candidates', 'fresh'): 1}
+   discovery_nodes: largest relative drop 0.011% at (('S9', 'mu=2.0', '2.0'), '18523', '18521'), any increase False
+   candidates: largest relative drop 0.027% at (('S4', 'D-Decreasing', '1.0'), '3667', '3666'), any increase False
+   fresh: largest relative drop 0.016% at (('S9', 'mu=2.0', '2.0'), '12219', '12217'), any increase False
+   tracked: largest relative drop 0.019% at (('S9', 'mu=2.0', '2.0'), '10542', '10540'), any increase False
+   answers: largest relative drop 0.000% at (('S9', 'mu=3.0', '3.0'), '5612', '5612'), any increase False
+   campaign rows (distinct): reproduced 33, mismatch 2, no audit cell 1
+      ('MISMATCH', 'S7', 'r=0.0300', 0.001, '1413', '4', 'P-RIncHUSP-approx', '0.40', ('19565', '1', '1'), (('9539', '1', '1'),))
+      ('MISMATCH', 'S7', 'r=0.0600', 0.001, '2827', '4', 'P-RIncHUSP-approx', '0.40', ('1909978', '22436', '5612'), (('13745', '8494', '5612'),))
+      ('nokey', 'S10', 'pre-fix', 0.001, '2827', '4', 'P-RIncHUSP-approx')
+FIFA: cells 1, all counts equal 1, differ 0, fallbacks 0, smallest threshold (1595346, 'old', ('S1', 'A-Uniform', '1.0', 'true', '0.05', '6135', '4', '5113'))
+   differing counters: {}
+   campaign rows (distinct): reproduced 1, mismatch 0, no audit cell 0
+KOSARAK: cells 1, all counts equal 1, differ 0, fallbacks 0, smallest threshold (4344989, 'old', ('S1', 'A-Uniform', '1.0', 'true', '0.015', '297000', '4', '247501'))
+   differing counters: {}
+   campaign rows (distinct): reproduced 1, mismatch 0, no audit cell 0
+LEVIATHAN: cells 38, all counts equal 7, differ 31, fallbacks 0, smallest threshold (15749, 'old', ('S9', 'mu=3.0', '3.0', 'true', '0.005', '175', '4', '1459'))
+   differing counters: {('discovery_nodes',): 29, ('discovery_nodes', 'candidates', 'fresh'): 2}
+   discovery_nodes: largest relative drop 0.006% at (('S7', 'r=0.0450', '1.0'), '104329', '104323'), any increase False
+   candidates: largest relative drop 0.015% at (('S9', 'mu=1.5', '1.5'), '6484', '6483'), any increase False
+   fresh: largest relative drop 0.018% at (('S9', 'mu=1.5', '1.5'), '5654', '5653'), any increase False
+   tracked: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '3742', '3742'), any increase False
+   answers: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '3340', '3340'), any increase False
+   campaign rows (distinct): reproduced 34, mismatch 3, no audit cell 1
+      ('MISMATCH', 'S7', 'r=0.0150', 0.005, '87', '4', 'P-RIncHUSP-approx', '0.40', ('1688', '877', '794'), (('1276', '813', '794'),))
+      ('MISMATCH', 'S7', 'r=0.0300', 0.005, '175', '4', 'P-RIncHUSP-approx', '0.40', ('12193', '6428', '3340'), (('2993', '3742', '3340'),))
+      ('MISMATCH', 'S7', 'r=0.0450', 0.005, '262', '4', 'P-RIncHUSP-approx', '0.40', ('28167', '16966', '4601'), (('3470', '5640', '4603'),))
+      ('nokey', 'S10', 'pre-fix', 0.005, '175', '4', 'P-RIncHUSP-approx')
+SIGN: cells 38, all counts equal 4, differ 34, fallbacks 0, smallest threshold (2146, 'old', ('S9', 'mu=3.0', '3.0', 'true', '0.005', '21', '4', '183'))
+   differing counters: {('discovery_nodes',): 34}
+   discovery_nodes: largest relative drop 0.015% at (('S7', 'r=0.0450', '1.0'), '337586', '337536'), any increase False
+   candidates: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '1758', '1758'), any increase False
+   fresh: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '955', '955'), any increase False
+   tracked: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '835', '835'), any increase False
+   answers: largest relative drop 0.000% at (('SMU', 'k=16', '1.0'), '820', '820'), any increase False
+   campaign rows (distinct): reproduced 34, mismatch 3, no audit cell 1
+      ('MISMATCH', 'S7', 'r=0.0150', 0.005, '10', '4', 'P-RIncHUSP-approx', '0.40', ('769', '62', '53'), (('737', '56', '53'),))
+      ('MISMATCH', 'S7', 'r=0.0300', 0.005, '21', '4', 'P-RIncHUSP-approx', '0.40', ('20714', '923', '820'), (('19880', '835', '820'),))
+      ('MISMATCH', 'S7', 'r=0.0450', 0.005, '31', '4', 'P-RIncHUSP-approx', '0.40', ('106281', '6662', '6101'), (('94618', '6191', '6101'),))
+      ('nokey', 'S10', 'pre-fix', 0.005, '21', '4', 'P-RIncHUSP-approx')

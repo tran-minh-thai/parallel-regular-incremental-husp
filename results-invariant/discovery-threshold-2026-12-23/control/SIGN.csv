@@ -1,0 +1,3 @@
+dataset,scenario,label,lambda,reg_flag,delta,abs_b,batches,old_part,threshold,seed_nodes,discovery_nodes,candidates,fresh,gap_rejected,tracked_seed,tracked,answers,fallbacks,mode
+SIGN,S1,A-Uniform,1.0,true,0.005,21,4,183,6704,498573,69269,1758,955,0,19880,835,820,0,old
+SIGN,S1,A-Uniform,1.0,true,0.005,21,4,183,6706,498573,69267,1758,955,0,19880,835,820,0,new

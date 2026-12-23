@@ -1,0 +1,16 @@
+--- a/src/main/java/algorithms/AlgoRHUSP.java
++++ b/src/main/java/algorithms/AlgoRHUSP.java
+@@ -142,6 +143,13 @@
+         maxPeriod = Math.max(maxPeriod, numSequences - lastSeqId);
+ 
+         if (paperBound) {                                // Definitions 20-21 of the paper, see paperBound
++            if (Boolean.getBoolean("early") && maxPeriod <= maxReg && totalUtil + totalRemFirst < minUtil && reportBelow >= 0 && totalUtil >= reportBelow) {
++                List<List<Integer>> np = new ArrayList<>();
++                for (List<Integer> ev : pattern) np.add(new ArrayList<>(ev));
++                if (iExt) { np.get(np.size() - 1).add(item); Collections.sort(np.get(np.size() - 1)); }
++                else { List<Integer> ne = new ArrayList<>(); ne.add(item); np.add(ne); }
++                results.put(format(np), new long[]{totalUtil, maxPeriod, lastSeqId});
++            }
+             if (maxPeriod > maxReg || totalUtil + totalRemFirst < minUtil) return;
+             List<List<Integer>> newPat = new ArrayList<>();
+             for (List<Integer> ev : pattern) newPat.add(new ArrayList<>(ev));

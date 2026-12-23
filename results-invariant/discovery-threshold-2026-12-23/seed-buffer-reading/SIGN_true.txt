@@ -1,0 +1,4 @@
+SIGN early=true A mu=0.4 tracked-after-seed 20714 tracked-end 918 answers 820 hits 820 of 820 recall 1.0000
+SIGN early=true A mu=0.9 tracked-after-seed 20053 tracked-end 818 answers 811 hits 811 of 820 recall 0.9890
+SIGN early=true B mu=0.4 tracked-after-seed 948790 tracked-end 917 answers 820 hits 820 of 820 recall 1.0000
+SIGN early=true B mu=0.9 tracked-after-seed 876913 tracked-end 816 answers 808 hits 808 of 820 recall 0.9854

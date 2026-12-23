@@ -70,6 +70,13 @@ def main(argv=None):
             check(th <= set(sweep.split(",")) and th, "only thread counts of the declared sweep (%s)" % sorted(th))
             st = {r[ci["status"]] for r in rows if len(r) == len(head)}
             check(st == {"OK"}, "status column holds statuses (%s)" % sorted(st))
+            full = [r for r in rows if len(r) == len(head)]
+            ours = [r for r in full if r[ci["algorithm"]] == "P-RIncHUSP"]
+            split = [r for r in ours if 0 <= int(r[ci["disc_mine_ms"]]) + int(r[ci["disc_rebuild_ms"]]) <= int(r[ci["disc_ms"]]) + 2]
+            check(ours and len(split) == len(ours), "the two parts of the query time fit in disc_ms (%d of %d rows)" % (len(split), len(ours)))
+            other = [r for r in full if not r[ci["algorithm"]].startswith("P-RIncHUSP")]
+            check(all(r[ci["disc_mine_ms"]] == r[ci["disc_rebuild_ms"]] == "-1" for r in other),
+                  "methods without a discovery phase carry -1 there (%d rows)" % len(other))
             meta = (d / "meta.properties").read_text(encoding="utf-8")
             check("env.user" not in meta, "no user name in the provenance file")
             check("config.threadSweep=[1, 2]" in meta, "provenance records the declared sweep")

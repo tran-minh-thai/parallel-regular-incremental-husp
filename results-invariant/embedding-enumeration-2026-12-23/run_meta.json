@@ -1,0 +1,62 @@
+{
+ "tool": "src/main/java/test/EmbeddingEnumerationCheck.java",
+ "sources_sha256": {
+  "src/main/java/test/EmbeddingEnumerationCheck.java": "1b4e0fe69a87805615f72c1221c4cea8b6ed03254b88ea52c669fa8bfe4b0542",
+  "src/main/java/test/ExpConfig.java": "c8f2146aa0a0a0b3901d7c3ac2778b68df23bac824df150d357be06c02ebb8a4",
+  "src/main/java/test/ExpUtil.java": "d1b6a8982f05bb81a6336e8f677d737c2debdeea0a2b43ad3d70d4956fe81ef7",
+  "src/main/java/algorithms/AdaptiveBuffer.java": "99adc02d01c6df61ae2358e8f39974639d396510f64799e9bf9d65982b884424",
+  "src/main/java/algorithms/AlgoPRIncHUSP.java": "09e1954ef32a9adf7fa9d8939e8ff6f88e5024021fa0c500b347a58cea94534d",
+  "src/main/java/algorithms/AlgoParRemine.java": "1c2d15b22aa6bef9a6bc5f24022edb6b4b564bba984c6cd07f932e6c335364e4",
+  "src/main/java/algorithms/AlgoRHUSP.java": "466869a81fd9f17791f93b1792563f496672894e65617dbd101f1b4e6c8f7e17",
+  "src/main/java/algorithms/AlgoRHUSPMiner.java": "d8b85a6d236e349f5a69022fdfe59bc05d0cfaaab9a6b988ec4d2d9bba1e0691",
+  "src/main/java/algorithms/AlgoRHUSPMinerParallel.java": "a6cd970ac170141718a0cdf72526c1a2ec879dacf71f86571ed1823dfb1e9c76",
+  "src/main/java/algorithms/AlgoRHUSPRecompute.java": "46ed9a69f6dee51b4a6cb018060ac6209fba934ffca8182b9464ba2de197a622",
+  "src/main/java/algorithms/AlgoRIncHUSP.java": "4be6c6b66ca7164df6861ec235416c0af60037014bc65ebcd62018b5556161aa",
+  "src/main/java/algorithms/AlgoRemine.java": "551ebf3be4298a868da09b5b0c12a4f1669040a417d6102dc25d9da427cc1976",
+  "src/main/java/algorithms/DEUCS.java": "df2b95d83e2cdf0f0b75ca1eea7a41b89e52e1550d0d4e559d45264dcec6b659",
+  "src/main/java/algorithms/HUSPULLAlgorithm.java": "8cb7912f67ec470d4bc78b1845f4b9869aae03eac1ea384f0958339928b84dfc",
+  "src/main/java/algorithms/HeavyBound.java": "f5353c402571d382165a4542d0ca23cd850cf1454d24a131eb7834626c650a7d",
+  "src/main/java/algorithms/IncUSPMinerPlusAdapter.java": "7075900f5736789cc1b024f6e2abeb1eec2db04ce0582026b02a7bdf59377b5e",
+  "src/main/java/algorithms/IncUSPMinerPlusAlgorithm.java": "c95b51afcaf00fcfb296f048d6fc262635ed52bcb954e5dad0420b2be8ebc410",
+  "src/main/java/algorithms/IncrementalHUSPMiner.java": "804e08e439d0376434a0a86e5f6560f2cbc2677f89b8979790fbe480946904b6",
+  "src/main/java/algorithms/IntHashSet.java": "b47a002e1249ef6c91754f1d8ee4424c8f1f5ffd3d3d32b10742434c15add5ef",
+  "src/main/java/algorithms/IntLongHashMap.java": "4845c647773b1f1382a9015eb54ca6bc606773fd9bdaa5a33d89afd157791f5d",
+  "src/main/java/algorithms/LongLongHashMap.java": "e1c887f0c845e4fed07fa5b112bbf878b60a48cf2294f881023331e149da596c",
+  "src/main/java/algorithms/MemMeter.java": "6a604763e511232f1f9badce8782f7eed247e5faca7b425b4f635707e6639bb3",
+  "src/main/java/algorithms/PatternTree.java": "5365c829ef0ff9f128a5b84929cfe42cbeaaeb0b13e72d210eb3a677ea7d8de0",
+  "src/main/java/algorithms/Prof.java": "87f779612f50236975af24813324b9f0f55340b5dfaec35a197eaa5284f39b17",
+  "src/main/java/algorithms/QSeqDatabase.java": "e38fc2274b9f6f448593143d814e7bcb16640599f27156046624fe1c2d52da21",
+  "src/main/java/algorithms/ReferenceMiners.java": "bff27e7cf8fcdbc6f2d383ab1897afdfcf9f9c5c65608601b6eda51d0e89a2bb",
+  "src/main/java/algorithms/SeqConverter.java": "c4c0495217b700606cfbfa8b28b0fbceef5ca70e08747184f02b2e429f347178",
+  "src/main/java/algorithms/USpanAlgorithm.java": "1a9215568189528bdf0046ef650f0ece850bca836a011b70b8da46fa7bc97beb",
+  "src/main/java/algorithms/VerticalUtilityList.java": "410a8b39e77f762f473c889b08ab8d66b239f02d939e8f1dac1ba482def32db9",
+  "src/main/java/test/QueryScheduleProbe.java": "9ffb09379d803f48cf0e37011122ac279af60c6370335c279c2413c971bb793c"
+ },
+ "git_commit": "e0400536c9b30b28b2518ff53c185fb4cae19976",
+ "tree": "MODIFIED (13 files); sources_sha256 names the exact sources",
+ "commands": [
+  "javac --release 11 -d <out> $(find src/main/java -name '*.java')",
+  "java -Xmx4g -Dpart=random -cp <out> test.EmbeddingEnumerationCheck 500   (output_random.txt)",
+  "java -Xmx4g -Dpart=edge -cp <out> test.EmbeddingEnumerationCheck 500   (output_edge.txt)",
+  "java -Xmx4g -Dfault=N -Dpart=random|edge -cp <out> test.EmbeddingEnumerationCheck 100   for N in 1, 22, 23, 24, 27 (random) and 25, 26, 28 (edge); each must fail; output_faultN.txt"
+ ],
+ "java": "openjdk version \"25.0.4.1\" 2026-08-18 LTS",
+ "machine": "development machine (invariant result: query answers compared with a brute-force reference)",
+ "date": "2026-12-23",
+ "result": {
+  "random": [
+   "part=random fault=0 threads=2 databases=1000 sequences=40080 longest-sequence=7 events largest-event=3 items",
+   "part=random policies=5 compared-queries=21795 with-non-empty-reference=21675 failing=0 {}",
+   "part=random bridged-empty-chunks=71668 in-batches=3919 at-bound=236188 one-above-bound=324719",
+   "PASS"
+  ],
+  "edge": [
+   "part=edge fault=0 threads=2 databases=502 sequences=14995 longest-sequence=4 events largest-event=2 items",
+   "part=edge policies=7 compared-queries=31528 with-non-empty-reference=31276 failing=0 {}",
+   "part=edge bridged-empty-chunks=0 in-batches=0 at-bound=17221 one-above-bound=19930",
+   "part=edge threshold-one=936 no-positive-threshold=13239 thresholds-compared=25518 thresholds-wrong=0",
+   "PASS"
+  ]
+ },
+ "note": "comments of AlgoPRIncHUSP.java and AlgoRHUSPMinerParallel.java were edited after the run; the class files compiled with -g:none are byte-identical before and after (126 classes). Of QueryScheduleProbe.java only build() is used here; its main loop gained the warmrounds option after the run"
+}

@@ -1,0 +1,10 @@
+  FAIL family=A seed=1 batch=1 policy=proposed reference=4 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL family=A seed=1 batch=2 policy=proposed reference=4 missing=2 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL family=A seed=1 batch=3 policy=proposed reference=1 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL family=A seed=1 batch=4 policy=proposed reference=1 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL family=A seed=1 batch=5 policy=proposed reference=1 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+reference patterns at the last query=10658 (with an itemset of 2+ items 4920, with 2+ itemsets 9151)
+part=random fault=27 threads=2 databases=200 sequences=8024 longest-sequence=7 events largest-event=3 items
+part=random policies=5 compared-queries=4425 with-non-empty-reference=4425 failing=1352 {bud3-c0=9, bud3-c0.001=8, bud3-c1=151, bud3rbw=347, proposed=837}
+part=random bridged-empty-chunks=14562 in-batches=800 at-bound=49289 one-above-bound=91421
+FAIL

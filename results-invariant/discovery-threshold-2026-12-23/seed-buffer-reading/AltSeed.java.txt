@@ -1,0 +1,16 @@
+package test;
+import algorithms.*; import java.util.*;
+public final class AltSeed {
+  public static void main(String[] a) throws Exception {
+    List<List<int[]>> all=ExpUtil.loadAll(a[1]+"/"+a[0]+"_seq.txt",a[1]+"/"+a[0]+"_eui.txt");
+    double d=Double.parseDouble(a[2]); int B=Integer.parseInt(a[3]); ExpConfig.absoluteMode=true; ExpConfig.absoluteB=B;
+    long minU=(long)Math.ceil(d*ExpUtil.totalUtil(all));
+    AlgoRHUSP full=new AlgoRHUSP(); Set<String> want=new HashSet<>();
+    AlgoPRIncHUSP p=ExpConfig.newProposed(4); List<List<List<int[]>>> bb=ExpUtil.split(all,ExpConfig.SCEN_A); p.hintTotalSequences(all.size()); p.initialBuild(bb.get(0),d,0.03); for(int i=1;i<4;i++)p.processBatch(bb.get(i));
+    for(String k:p.getHighUtilityPatterns().keySet()) want.add(SeqConverter.canonical(k)); p.close();
+    for(double[] sc:new double[][]{ExpConfig.SCEN_A,ExpConfig.SCEN_B}) for(double mu:new double[]{0.4,0.9}){
+      AlgoRIncHUSP m=new AlgoRIncHUSP(); m.bufferFactor=mu; m.setAbsoluteMaxReg(B); List<List<List<int[]>>> b=ExpUtil.split(all,sc);
+      long t=System.nanoTime(); m.initialBuild(b.get(0),d,0.03); long ts=System.nanoTime()-t; int seed=m.trackedPatterns().size();
+      for(int i=1;i<b.size();i++) m.processBatch(b.get(i)); long tt=System.nanoTime()-t; int hit=0; for(String k:m.getHighUtilityPatterns().keySet()) if(want.contains(SeqConverter.canonical(k))) hit++;
+      System.out.printf(Locale.ROOT,"%s early=%s %s mu=%.1f tracked-after-seed %d tracked-end %d answers %d hits %d of %d recall %.4f%n",a[0],Boolean.getBoolean("early"),sc==ExpConfig.SCEN_A?"A":"B",mu,seed,m.trackedPatterns().size(),m.getHighUtilityPatterns().size(),hit,want.size(),(double)hit/want.size());
+    } } }

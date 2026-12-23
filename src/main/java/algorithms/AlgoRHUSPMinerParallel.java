@@ -589,13 +589,13 @@ public class AlgoRHUSPMinerParallel {
                     if (!windowMode || windowIsSuffix) {
                         // Leading gap is a TRUE gap only when the data starts at global sequence 0;
                         // for a suffix window it is a lower bound of the true gap (windowIsSuffix).
-                        int head = globalFirst[it] + 1;    // = firstSid + 1, with virtual boundary at 0
+                        int head = globalFirst[it] + 1;    // = firstSeqId + 1 with 0-based ids
                         if (head > mp) mp = head;
                     }
                     if ((!seedMode && !windowMode) || (windowIsSuffix && floorPrune)) {
                         // The TRAILING gap shrinks as soon as a later batch contains the item, so it must
                         // not filter items when seeding an incremental miner (see the seedMode javadoc).
-                        int tail = numSeq - globalLast[it];    // = N - lastSid
+                        int tail = numSeq - globalLast[it];    // = N - lastSeqId with 0-based ids
                         if (tail > mp) mp = tail;
                     }
                     if (mp > maxRegularity) continue;

@@ -21,7 +21,7 @@ not have to.
 
 | | |
 |---|---|
-| **Exact incremental result** | Two independent gaps get two bounds: regularity is pruned at the declared `B` (in relative mode, at `ρ·N_final`) while seeding, and a discovery phase mines the increment at `minUtil − θ₀`. A partition lemma fixes the seed-split factor at 1 instead of leaving it to be tuned. |
+| **Exact incremental result** | Two independent gaps get two bounds: regularity is pruned at the declared `B` (in relative mode, at `ρ·N_final`) while seeding, and a discovery phase mines the increment at `minUtil − ⌈θ₀⌉ + 1`. A partition lemma fixes the seed-split factor at 1 instead of leaving it to be tuned. |
 | **Parallel and deterministic** | Independent prefix subtrees run on a thread pool; the result never depends on the thread count. |
 | **Content-driven maintenance** | A shared prefix is matched once on behalf of every pattern extending it, over disjoint sequence ranges. |
 | **Exact max-measure utility** | A multi-position vertical utility list, so incremental utilities agree exactly with a re-mine. |
@@ -268,7 +268,7 @@ or in `meta.properties`, so nothing has to be looked up in the source.
 | `AlgoPRIncHUSP` (T=1) | P-RIncHUSP-seq | ✓ / ✓ / - | Same engine on one thread; the speedup reference |
 | `AlgoRIncHUSP` | RIncHusp Fix(μ) | ✓ / ✓ / - | The sequential incremental predecessor |
 | `AlgoRHUSP`, `AlgoRHUSPRecompute` | RHusp | ✓ / - / - | Static mining; the ground truth for recall |
-| `AlgoRHUSPMinerParallel` | ParRemine-RDLB | ✓ / - / ✓ | Parallel static engine: seeds `D_old`, and re-mines as a baseline |
+| `AlgoRHUSPMinerParallel` | ParRemine (work stealing) | ✓ / - / ✓ | Parallel static engine: seeds `D_old`, and re-mines as a baseline |
 | `AlgoRemine`, `AlgoParRemine` | Remine-static | ✓ / - / ✓ | Re-mine on every batch |
 | `USpanAlgorithm`, `HUSPULLAlgorithm`, `IncUSPMinerPlusAlgorithm` | - | - | High-utility mining without the regularity constraint |
 

@@ -9,10 +9,8 @@ import java.util.Map;
  * <h1>RIncHusp: Regular Incremental High-Utility Sequential Pattern miner</h1>
  *
  * Direct competing BASELINE: Ishita, Ahmed &amp; Leung (2022), "New approaches for mining
- * regular high utility sequential patterns", Applied Intelligence; bib key
- * {@code Ishita2022}. Corresponds to the <b>"RIncHusp"</b> row in the baseline table
- * (the manuscript): R/I/P = yes/yes/no, re-implementation, original is APPROXIMATE. This
- * implementation references {@code codeThamKhao/AlgoRIncHUSP.java} and {@code AlgoRIncHUSP_Adaptive.java}.
+ * regular high utility sequential patterns", Applied Intelligence. A re-implementation from the
+ * paper; the published method is approximate by design, see its Section 3.8.
  * <p>
  * Follows the paper's Algorithm 1 and Sections 3.5-3.7, checked against its worked example (test.RIncHuspExampleCheck):
  * <ul>
@@ -27,21 +25,27 @@ import java.util.Map;
  *       tracked pattern are removed (Fig. 2 drops &lt;bf&gt;).</li>
  * </ul>
  * <p>
- * This baseline ISOLATES exactly ONE inherent defect of RIncHusp that {@link AlgoPRIncHUSP} fixes:
- * <ul>
- *   <li><b>NO node generation for emerging patterns</b> (seed-once on {@code D_old}, only updates old nodes)
- *       -> misses patterns that only become regular/high-utility in later batches.</li>
- * </ul>
- * For fairness (not turning the baseline into a strawman), utility is updated EXACTLY by the
- * <b>max-measure</b>: for each new sequence, every existing pattern is incremented by {@code u(α,S)}
- * = the occurrence yielding the largest utility in that sequence ({@link #evalSequence}). Since
- * {@code u(α,DB)=Σ_S u(α,S)} is additive over sequences, this incremental update yields the EXACT
- * value of a re-mine, unlike the APPROXIMATE "raw accumulation" version (adding only single-item
- * utility) of {@code codeThamKhao/AlgoRIncHUSP.java}. Thus the gap against P-RIncHUSP reflects the
- * TRUE contribution of "new-pattern mining + parallelism + adaptive buffer", not a utility-measurement error.
+ * <b>Design choices of the published method kept here.</b> It seeds once and updates the patterns it holds; a pattern that is
+ * neither high nor semi-high after seeding is not generated later, and one that leaves both lists is dropped for good. The
+ * paper states this as the trade it makes for speed (Section 3.8, "Error bound"). {@link AlgoPRIncHUSP} makes the other choice
+ * and pays for a discovery phase at query time.
  * <p>
- * Runs SEQUENTIALLY. The buffer uses a FIXED threshold θ=μ·minUtil (μ={@link #bufferFactor}, NOT adaptive;
- * adaptivity is a contribution exclusive to P-RIncHUSP).
+ * <b>Where the paper leaves the choice open, or this implementation differs in form only:</b>
+ * <ul>
+ *   <li><b>Projection.</b> The paper projects the database physically or by "optimization techniques" it does not name; here a
+ *       projection is a list of end positions per sequence, each with the largest utility of an occurrence ending there.</li>
+ *   <li><b>Utility of an update.</b> The paper updates "the utility" of a stored pattern found in a new sequence; here that is
+ *       the largest utility over its occurrences in the sequence, the paper's own definition for repeated occurrences, so an
+ *       updated utility equals the one a re-mine would compute ({@link #evalSequence}).</li>
+ *   <li><b>Semi-high patterns outside the candidate condition.</b> The paper tests the utility of a pattern before the candidate
+ *       condition (Algorithm 1, lines 7 and 11) and does not say where the modified RHusp tests the semi-high condition. Here
+ *       only patterns that meet the candidate condition are kept. The paper's example is consistent with both readings.</li>
+ *   <li><b>Rounding.</b> The paper writes 168 x 20% as about 34, 326 x 20% as 66 and 34 x 60% as about 21; the ceiling
+ *       reproduces every threshold it prints, and is what every miner of this repository uses.</li>
+ *   <li><b>maxReg.</b> An absolute number of sequences in its incremental example (3 while the database grows from 5 to 9
+ *       sequences), a percentage in its experiments; both are supported ({@link #absoluteMaxReg}).</li>
+ * </ul>
+ * Runs on one thread; the paper describes no parallel version. The buffer threshold is the fixed ratio μ ({@link #bufferFactor}) times minUtility.
  */
 public class AlgoRIncHUSP implements IncrementalHUSPMiner {
 
@@ -62,7 +66,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
 
     /**
      * FIXED buffer factor of the original RIncHusp (θ = bufferFactor · minUtil); NOT adaptive.
-     * MUST equal {@code AdaptiveBuffer.bufferFactorMin} (the initial μ of P-RIncHUSP) for a fair comparison.
+     * Not the seed factor λ of P-RIncHUSP, which scales the threshold of a complete seeding instead of a buffer.
      */
     public double bufferFactor = 0.4;
 
@@ -138,8 +142,7 @@ public class AlgoRIncHUSP implements IncrementalHUSPMiner {
         // FIXED buffer threshold of the original RIncHusp (approximate, not adaptive per batch)
         bufferThreshold = bufferFactor * minUtil;
 
-        // update ONLY existing nodes (no new-pattern generation, so the inherent defect is isolated),
-        // but compute utility EXACTLY by the max-measure (see evalSequence)
+        // update the stored patterns only, as published; utilities by the largest occurrence (see evalSequence)
         for (int i = 0; i < deltaD.size(); i++)
             evalSequence(deltaD.get(i), startSid + i);
 

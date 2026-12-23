@@ -1,0 +1,3 @@
+dataset,scenario,label,lambda,reg_flag,delta,abs_b,batches,old_part,threshold,seed_nodes,discovery_nodes,candidates,fresh,gap_rejected,tracked_seed,tracked,answers,fallbacks,mode
+FIFA,S1,A-Uniform,1.0,true,0.05,6135,4,5113,1595346,188471,159937,141,53,0,99,152,127,0,old
+FIFA,S1,A-Uniform,1.0,true,0.05,6135,4,5113,1595347,188471,159937,141,53,0,99,152,127,0,new

@@ -2,7 +2,9 @@
 """The repository's test suite: tool self-tests, then randomised exactness against brute force, then every
 deliberate defect, each with the outcome it must produce.
 
-    python3 tools/run_tests.py [--trials 150] [--compile] [--only NAME]
+    python3 tools/run_tests.py [--trials 150] [--compile] [--only NAME] [--part 1/4]
+
+--part i/n runs every n-th test starting at the i-th, so n processes started together cover the whole suite once.
 
 The exactness runs use two references on random tiny databases with multi-item events. test.QueryScheduleStress
 compares each query of each policy with the sequential static miner (algorithms.AlgoRHUSP), a separate implementation
@@ -202,14 +204,23 @@ PEU_VARIANT = [
     ("defect: the ablation returns a pattern outside the exact answer", "spurious", "fail"),
 ]
 
-# (name, fault, expected) for test.EmbeddingEnumerationCheck, 150 databases per family: "zero" = no failing query; "some" = at
-# least one. Defects 22-24 break the matching itself (chunk merge, dominance rule of the trie traversal, rematch frontier).
+# (name, part, fault, expected) for test.EmbeddingEnumerationCheck, 150 databases per family: "zero" = no failing query and every
+# case the part must contain does occur; "some" = at least one failing query; "threshold" = every answer right, but at least one
+# reported discovery threshold differs from the definition. Part "random" compares five query policies on batches of any size;
+# part "edge" sends one sequence per batch, queries after each, and sweeps the seed factor lambda over 0.4 to 3. Defects 22-24
+# break the matching itself (chunk merge, dominance rule of the trie traversal, rematch frontier), 25-28 the discovery
+# threshold and the regularity bound.
 EMBED = [
-    ("embedding enumerator: all policies", "", "zero"),
-    ("defect 22: the maintenance merge loses the gap between chunks", "22", "some"),
-    ("defect 23: the trie traversal's dominance memo ignores the end event", "23", "some"),
-    ("defect 24: the rematch frontier keeps the first utility of a position", "24", "some"),
-    ("defect 1 under the enumerator: discovery threshold one unit too high", "1", "some"),
+    ("embedding enumerator: all policies", "random", "", "zero"),
+    ("embedding enumerator: one-sequence batches, lambda 0.4 to 3", "edge", "", "zero"),
+    ("defect 22: the maintenance merge loses the gap between chunks", "random", "22", "some"),
+    ("defect 23: the trie traversal's dominance memo ignores the end event", "random", "23", "some"),
+    ("defect 24: the rematch frontier keeps the first utility of a position", "random", "24", "some"),
+    ("defect 1 under the enumerator: discovery threshold one unit too high", "random", "1", "some"),
+    ("defect 25: threshold without its +1, a non-positive one skips discovery", "edge", "25", "some"),
+    ("defect 26: a non-positive threshold skips discovery", "edge", "26", "some"),
+    ("defect 27: a maximum period equal to the bound is rejected", "random", "27", "some"),
+    ("defect 28: the discovery threshold loses its +1", "edge", "28", "threshold"),
 ]
 
 # (name, fault, expected) for test.StateMemoryCount on SIGN: the summed occurrence-list length equals the definition-level count.
@@ -231,8 +242,28 @@ def run(cmd, timeout=3600):
     return p, time.monotonic() - t0
 
 
+_seen = [0]
+
+
+def skipped(args, name):
+    """True when --only or --part leaves this test out. Every test asks exactly once, in the same order in every process."""
+    _seen[0] += 1
+    if args.only and args.only not in name:
+        return True
+    i, n = args.part
+    return (_seen[0] - 1) % n != i - 1
+
+
+def part_of(text):
+    i, n = (int(x) for x in text.split("/"))
+    if not 1 <= i <= n:
+        raise argparse.ArgumentTypeError("part %s: expected i/n with 1 <= i <= n" % text)
+    return i, n
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--part", type=part_of, default=(1, 1), help="i/n: run every n-th test, starting at the i-th")
     ap.add_argument("--trials", type=int, default=150)
     ap.add_argument("--compile", action="store_true", help="compile src/main/java into out/ first")
     ap.add_argument("--only", help="run only the tests whose name contains this text")
@@ -259,7 +290,7 @@ def main(argv=None):
                       ("self-test: S1-S11 suite runner", [sys.executable, "tools/check_suite_runner.py"]),
                       ("self-test: replacement selector", [sys.executable, "tools/select_replacement.py", "--self-test"]),
                       ("self-test: chunk imbalance summary", [sys.executable, "tools/summarize_chunks.py", "--self-test"])):
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(cmd)
         last = (p.stdout.strip().splitlines() or ["(no output)"])[-1]
@@ -267,7 +298,7 @@ def main(argv=None):
         print("%-70s %s" % (name, "ok" if p.returncode == 0 else "FAILED"), flush=True)
 
     for name, props, expected in STRESS:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         cmd = ["java", "-Xmx4g"] + props + ["-cp", "out", "test.QueryScheduleStress", str(args.trials)]
         p, secs = run(cmd)
@@ -305,7 +336,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, props, policies, expected in RESERVE:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         with tempfile.TemporaryDirectory() as tmp:
             p, secs = run(["java", "-Xmx2g"] + props + ["-Dthreads=2", "-Dout=" + tmp, "-cp", "out", "test.QueryScheduleProbe",
@@ -338,7 +369,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, props, expected in HEAVY_BOUND:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx2g"] + props + ["-cp", "out", "test.HeavyBoundCheck"])
         ms = re.search(r"sequences tested=(\d+) violations=(\d+)", p.stdout)
@@ -358,7 +389,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, props, expected in WINDOW_GATE:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx2g"] + props + ["-cp", "out", "test.WindowGateCheck"])
         m = re.search(r"windows tested=(\d+) violations=(\d+) closed=(\d+) open-with-bound=(\d+) boundary=(\d+) boundary-with-form-b=(\d+) closed-with-bound=(\d+)", p.stdout)
@@ -377,7 +408,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, props, expected in SEED_CLOCK:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         with tempfile.TemporaryDirectory() as tmp:
             p, secs = run(["java", "-Xmx2g"] + props + ["-DselectorRate=1e8", "-Dthreads=2", "-Dout=" + tmp, "-cp", "out",
@@ -406,7 +437,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, props, expected in HEAP_VALVE:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx2g"] + props + ["-cp", "out", "test.HeapValveCheck"])
         m = re.search(r"heap valve cases tested=(\d+) failing=(\d+)", p.stdout)
@@ -421,7 +452,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, ds, delta, b, fault, expected in RENUMBER:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx8g", "-Xss4m", "-cp", "out", "test.RenumberCheck", "datasets/%s_seq.txt" % ds,
                        "datasets/%s_eui.txt" % ds, delta, b, "4"] + ([fault] if fault else []))
@@ -441,7 +472,7 @@ def main(argv=None):
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
     for name, fault, expected in RINC_EXAMPLE:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx2g", "-cp", "out", "test.RIncHuspExampleCheck"] + ([fault] if fault else []))
         m = re.search(r"compared (\d+) values, (\d+) mismatching", p.stdout)
@@ -456,7 +487,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, fault, expected in PEU_VARIANT:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx2g", "-cp", "out", "test.PeuSeedVariantCheck", "300"] + ([fault] if fault else []))
         m = re.search(r"(\d+) cases, (\d+) values compared, (\d+) violations; seeding differs in (\d+) cases", p.stdout)
@@ -474,7 +505,7 @@ def main(argv=None):
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, ds, delta, b, fault, expected in RESCAN:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         p, secs = run(["java", "-Xmx8g", "-Xss4m", "-cp", "out", "test.RescanCheck", "datasets/%s_seq.txt" % ds,
                        "datasets/%s_eui.txt" % ds, delta, b, "4"] + ([fault] if fault else []))
@@ -494,23 +525,36 @@ def main(argv=None):
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
-    for name, fault, expected in EMBED:
-        if args.only and args.only not in name:
+    for name, part, fault, expected in EMBED:
+        if skipped(args, name):
             continue
-        p, secs = run(["java", "-Xmx4g"] + (["-Dfault=" + fault] if fault else []) + ["-cp", "out", "test.EmbeddingEnumerationCheck", "150"])
-        m = re.search(r"compared-queries=(\d+) with-non-empty-reference=(\d+) failing=(\d+)", p.stdout)
-        if not m:
+        p, secs = run(["java", "-Xmx4g", "-Dpart=" + part] + (["-Dfault=" + fault] if fault else []) +
+                      ["-cp", "out", "test.EmbeddingEnumerationCheck", "150"])
+        m = re.search(r"part=%s policies=\d+ compared-queries=(\d+) with-non-empty-reference=(\d+) failing=(\d+)" % part, p.stdout)
+        mb = re.search(r"part=%s bridged-empty-chunks=(\d+) in-batches=\d+ at-bound=(\d+) one-above-bound=(\d+)" % part, p.stdout)
+        mt = re.search(r"part=edge threshold-one=(\d+) no-positive-threshold=(\d+) thresholds-compared=(\d+) thresholds-wrong=(\d+)", p.stdout)
+        if not m or not mb or (part == "edge" and not mt):
             results.append((name, False, "no summary line; exit %d; %s" % (p.returncode, (p.stderr or p.stdout)[-300:])))
             print("%-70s FAILED (no summary)" % name, flush=True)
             continue
         compared, nonempty, failing = map(int, m.groups())
-        ok = compared > 0 and nonempty > 0 and ((failing > 0) if expected == "some" else (failing == 0 and p.returncode == 0))
-        detail = "%d queries, %d non-empty, %d failing, expected %s (%.0f s)" % (compared, nonempty, failing, expected, secs)
+        bridged, at, above = map(int, mb.groups())
+        one, none, tcmp, twrong = map(int, mt.groups()) if mt else (0, 0, 0, 0)
+        ok = compared > 0 and nonempty > 0 and at > 0 and above > 0
+        ok = ok and (bridged > 0 if part == "random" else one > 0 and none > 0 and tcmp > 0)
+        if expected == "zero":
+            ok = ok and failing == 0 and twrong == 0 and p.returncode == 0
+        elif expected == "some":
+            ok = ok and failing > 0 and p.returncode != 0
+        else:
+            ok = ok and failing == 0 and twrong > 0 and p.returncode != 0
+        detail = "%d queries, %d non-empty, %d failing; bridged %d, at bound %d, one above %d; threshold one %d, none %d, wrong %d of %d, expected %s (%.0f s)" % (
+            compared, nonempty, failing, bridged, at, above, one, none, twrong, tcmp, expected, secs)
         results.append((name, ok, detail))
         print("%-70s %s  %s" % (name, "ok" if ok else "FAILED", detail), flush=True)
 
     for name, fault, expected in STATE_COUNT:
-        if args.only and args.only not in name:
+        if skipped(args, name):
             continue
         with tempfile.TemporaryDirectory() as t:
             p, secs = run(["java", "-Xmx8g", "-Xss4m"] + (["-Dfault=" + fault] if fault else []) +

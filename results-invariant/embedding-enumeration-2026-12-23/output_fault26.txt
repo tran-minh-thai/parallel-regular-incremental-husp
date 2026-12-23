@@ -1,0 +1,10 @@
+  FAIL C1 batch=1 policy=lambda=1.5 reference=4 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL C1 batch=1 policy=lambda=2.0 reference=4 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL C1 batch=0 policy=lambda=3.0 reference=3 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL C1 batch=1 policy=lambda=3.0 reference=4 missing=2 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+  FAIL C2 batch=1 policy=lambda=2.0 reference=4 missing=1 extra=0 utility-errors=0 period-errors=0 keys-with-one-normal-form=0
+part=edge fault=26 threads=2 databases=102 sequences=2968 longest-sequence=4 events largest-event=2 items
+part=edge policies=7 compared-queries=6328 with-non-empty-reference=6118 failing=1582 {lambda=1.5=367, lambda=2.0=572, lambda=3.0=643}
+part=edge bridged-empty-chunks=0 in-batches=0 at-bound=3208 one-above-bound=4072
+part=edge threshold-one=186 no-positive-threshold=2650 thresholds-compared=5118 thresholds-wrong=306
+FAIL

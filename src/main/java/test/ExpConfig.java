@@ -41,7 +41,7 @@ public final class ExpConfig {
     public static boolean absoluteMode = false;
     public static int absoluteB = 0;
 
-    /** θ₀ = μ·δ·U(D_old). μ=1 ⟹ θ₀ = δ·U(D_old) and θ_disc = δ·U(ΔD): the partition-lemma value. */
+    /** θ₀ = μ·minUtil(D_old), with minUtil(D_old) = ⌈δ·U(D_old)⌉. μ=1 ⟹ θ₀ = δ·U(D_old) and θ_disc = δ·U(ΔD): the partition-lemma value. */
     public static final double MU_PARTITION = 1.0;
 
     // ===================== μ buffer band: BASELINES ONLY (reference Table 10: μ₀=0.40, [0.40-0.90]) =====================
@@ -300,7 +300,16 @@ public final class ExpConfig {
      * pattern space only shrinks: a sweep can never be heavier than the base configuration, which
      * matters because these run unattended.
      */
-    public static final double[] S6_DELTA_MULT = {1.0, 1.5, 2.0, 3.0};
+    public static final double[] S6_DELTA_MULT = multipliers("suite.s6mult", 1.0, 1.5, 2.0, 3.0);
+
+    /** A list of positive multipliers from a system property ({@code -Dsuite.s6mult=0.5,0.25}), or the declared list when unset. */
+    private static double[] multipliers(String property, double... declared) {
+        String v = System.getProperty(property, "").trim();
+        if (v.isEmpty()) return declared;
+        double[] out = java.util.Arrays.stream(v.split("\\s*,\\s*")).mapToDouble(Double::parseDouble).toArray();
+        for (double m : out) if (!(m > 0)) throw new IllegalArgumentException(property + ": multiplier " + m + " is not positive");
+        return out;
+    }
     /**
      * ρ multipliers applied to each dataset's own base ρ (0.03 for the text datasets, 0.06 for
      * C8T1S5I8N5K), sweeping from strict to loose around the reported value.
@@ -379,7 +388,7 @@ public final class ExpConfig {
      *       irregularity is anti-monotone under extension, so pruning at ρ·N_current instead drops
      *       patterns that are irregular within D_old yet regular once the database is complete. The
      *       effect grows as ρ tightens.</li>
-     *   <li>{@code discoverExact}: the increment is mined at minUtil − θ₀. Because utility is
+     *   <li>{@code discoverExact}: the increment is mined at minUtil − ⌈θ₀⌉ + 1. Because utility is
      *       additive over a partition, that recovers precisely those patterns too weak in D_old to
      *       have been seeded.</li>
      *   <li>μ = 1: this sets θ₀ = δ·U(D_old) and the discovery threshold to δ·U(ΔD), so each part is
@@ -469,7 +478,7 @@ public final class ExpConfig {
      * this is the table that proves it. Both flags off = the pre-fix algorithm.
      *
      * @param regBound  ρ·N_final seed prune; closes the REGULARITY ceiling (Thm. 2)
-     * @param discovery mine ΔD at minUtil−θ₀; closes the UTILITY ceiling (partition lemma)
+     * @param discovery mine ΔD at minUtil − ⌈θ₀⌉ + 1; closes the UTILITY ceiling (partition lemma)
      */
     public static AlgoPRIncHUSP newProposedAblation(int threads, boolean regBound, boolean discovery, double mu) {
         AlgoPRIncHUSP m = newProposed(threads);
@@ -542,7 +551,7 @@ public final class ExpConfig {
     }
 
     /**
-     * DECISIVE baseline: the companion study's PARALLEL static RHUSP engine (RDLB scheduler) re-run
+     * DECISIVE baseline: the companion study's PARALLEL static RHUSP engine (work-stealing scheduler) re-run
      * from scratch on every batch. Answers "a parallel static miner exists, why not just re-run it?".
      * The gap to P-RIncHUSP is precisely the value of parallel INCREMENTAL maintenance.
      */

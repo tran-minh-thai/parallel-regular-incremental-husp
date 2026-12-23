@@ -94,7 +94,7 @@ public class ExperimentOfficial {
     static BufferedWriter csv;
 
     static final String HEADER =
-        "dataset,scenario,distribution,algorithm,mu,minUtilRatio,maxRegRatio,threads,n_batches,iteration,runtime_ms,build_ms,incr_ms,disc_ms,peak_mb,hs_count,shs_count,recall,status,seed_mb,incr_mb,disc_mb,tracked_seed,tracked,oracle_size,oracle_hits,abs_b\n";
+        "dataset,scenario,distribution,algorithm,mu,minUtilRatio,maxRegRatio,threads,n_batches,iteration,runtime_ms,build_ms,incr_ms,disc_ms,peak_mb,hs_count,shs_count,recall,status,seed_mb,incr_mb,disc_mb,tracked_seed,tracked,oracle_size,oracle_hits,abs_b,disc_mine_ms,disc_rebuild_ms\n";
 
     /** Provenance + crash-resume state for the suite run (null in single-dataset mode). */
     static RunContext ctx;
@@ -209,6 +209,7 @@ public class ExperimentOfficial {
         ExpConfig.runS5FineBatch = ExpConfig.runS6DeltaSweep = ExpConfig.runS7RhoSweep = false;
         ExpConfig.runS8BatchScaling = ExpConfig.runS9MuSweep = ExpConfig.runS10Exactness = false;
         ExpConfig.runS11BatchCompare = ExpConfig.runS8Rescan = ExpConfig.runSMu = false;
+        ExpConfig.runS12SingleMine = false;
         for (String raw : list.split(",")) {
             String s = raw.trim();
             switch (s) {
@@ -224,6 +225,7 @@ public class ExperimentOfficial {
                 case "S9": ExpConfig.runS9MuSweep = true; break;
                 case "S10": ExpConfig.runS10Exactness = true; break;
                 case "S11": ExpConfig.runS11BatchCompare = true; break;
+                case "S12": ExpConfig.runS12SingleMine = true; break;
                 default: return s.isEmpty() ? "(empty)" : s;
             }
         }
@@ -310,7 +312,8 @@ public class ExperimentOfficial {
             // Re-mine baselines (light datasets only, since re-mining a heavy DB every batch is prohibitive,
             // which is exactly the cost the incremental methods avoid; see C2/C3 in the design notes).
             //   Remine-static : SEQUENTIAL static miner re-run each batch.
-            //   ParRemine     : the companion study's PARALLEL static engine (RDLB) re-run each batch,
+            //   ParRemine     : the companion study's PARALLEL static engine, with work stealing, re-run each batch
+            //                   (the CSV label "rdlb" is historical, see AlgoParRemine.parallelStrategy),
             //                   the decisive baseline ("why not just re-run the parallel miner?").
             if (ExpConfig.s6Datasets.contains(tag)) {
                 benchmark("S2-compare", "A-Uniform", "Remine-static", "static",
@@ -417,7 +420,9 @@ public class ExperimentOfficial {
             for (double mult : ExpConfig.S6_DELTA_MULT) {
                 final double dS = minUtilRatio * mult;
                 Set<String> oracleS = oracleOrNull(dS, maxRegRatio);     // recall denominator at THIS δ
-                String tick = String.format("d=%.4f", dS);
+                // Four decimals name every threshold of the published sweep; a finer one gets the digits it needs.
+                String four = String.format(java.util.Locale.ROOT, "%.4f", dS);
+                String tick = "d=" + (Math.abs(Double.parseDouble(four) - dS) < 1e-9 ? four : String.format(java.util.Locale.ROOT, "%.6f", dS));
                 benchmark("S6-deltasweep", tick, "P-RIncHUSP", "trie",
                         () -> ExpConfig.newProposed(cores), cores, bA, dS, maxRegRatio, oracleS);
                 benchmark("S6-deltasweep", tick, "RIncHusp-Fix0.4", "0.40",
@@ -512,7 +517,7 @@ public class ExperimentOfficial {
         }
 
         // ---------- S9B: the same λ sweep under the INCREASING distribution ----------
-        // Raising μ lifts θ₀ and lowers minUtil−θ₀ by the same amount, so it moves work from seeding
+        // Raising μ lifts θ₀ and lowers the discovery threshold minUtil − ⌈θ₀⌉ + 1 by the same amount, so it moves work from seeding
         // into discovery. Under SCEN_A the two phases are comparable; under SCEN_B, D_old is 10% of the
         // data and the increment carries the rest, so discovery dominates and the helpful direction
         // should invert. Opt-in: this is a follow-up probe, not part of the reported suite.
@@ -530,7 +535,7 @@ public class ExperimentOfficial {
         // ---------- S10: exactness ablation, which flag closes which ceiling ----------
         // The seed-once ceiling has TWO independent components needing DIFFERENT bounds:
         //   regBound  (ρ·N_final seed prune) closes the REGULARITY component;
-        //   discovery (mine ΔD at minUtil−θ₀) closes the UTILITY component.
+        //   discovery (mine ΔD at minUtil − ⌈θ₀⌉ + 1) closes the UTILITY component.
         // Neither alone is exact. Both together are. θ₀ is held at its natural value (μ=1) throughout so
         // the 2×2 isolates the FLAGS; the final row adds the pre-fix μ=0.4 buffer to show what it cost.
         if (ExpConfig.runS10Exactness && ExpConfig.s6Datasets.contains(tag)) {
@@ -683,6 +688,10 @@ public class ExperimentOfficial {
             rr.count = res.size();
             rr.shs = m.bufferedCount();
             rr.trackedSeed = held[0]; rr.tracked = held[1];
+            if (m instanceof algorithms.AlgoPRIncHUSP) {      // the two parts of disc_ms: enumeration and state rebuild
+                rr.discMineMs = ((algorithms.AlgoPRIncHUSP) m).lastQueryMineMs;
+                rr.discRebuildMs = ((algorithms.AlgoPRIncHUSP) m).lastQueryRebuildMs;
+            }
             rr.patterns = res;
             return rr;
         };
@@ -701,7 +710,7 @@ public class ExperimentOfficial {
                          int threads, int nb, int iter, Run run, String recall,
                          int oracleSize, int oracleHits) throws IOException {
         String status = run.timedOut ? "TIMEOUT" : (run.error != null ? "ERROR" : "OK");
-        csv.write(String.format("%s,%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%.2f,%d,%d,%s,%s,%.2f,%.2f,%.2f,%d,%d,%d,%d,%d%n",
+        csv.write(String.format("%s,%s,%s,%s,%s,%s,%s,%d,%d,%d,%d,%d,%d,%d,%.2f,%d,%d,%s,%s,%.2f,%.2f,%.2f,%d,%d,%d,%d,%d,%d,%d%n",
                 tag, scenario, dist, algo, mu, d, r, threads, nb, iter,
                 run.timedOut ? -1 : run.runtimeMs,
                 run.timedOut ? -1 : run.buildMs,
@@ -717,7 +726,9 @@ public class ExperimentOfficial {
                 run.timedOut ? -1 : run.trackedSeed,
                 run.timedOut ? -1 : run.tracked,
                 oracleSize, oracleHits,
-                ExpConfig.absoluteB));
+                ExpConfig.absoluteB,
+                run.timedOut ? -1 : run.discMineMs,
+                run.timedOut ? -1 : run.discRebuildMs));
         csv.flush();
     }
 
@@ -750,6 +761,7 @@ public class ExperimentOfficial {
         long runtimeMs; long buildMs; long incrMs; long discMs; double peakMb; int count; int shs;
         double seedMb; double incrMb; double discMb;   // peak reached DURING each phase; see PeakMemoryMeter
         int trackedSeed; int tracked;                  // patterns HELD after seeding / at the end
+        long discMineMs = -1, discRebuildMs = -1;      // the last query of the proposed miner; -1 for the other methods
         Map<String, long[]> patterns;
         boolean timedOut = false; String error = null;
     }

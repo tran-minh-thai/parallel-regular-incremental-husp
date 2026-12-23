@@ -113,12 +113,14 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * missing even when later batches push it past {@code minUtil}. With this flag set, querying the
      * result triggers a single reconciliation pass that recovers every such pattern.
      * <p>
-     * That pass cannot miss one. A missed pattern α has {@code u(α,D_old) < θ₀} and
-     * {@code u(α,D) ≥ minUtil}; utility is additive over the partition, so
-     * {@code u(α,ΔD) = u(α,D) − u(α,D_old) > minUtil − θ₀}. Mining the increments at that threshold
-     * therefore surfaces it.
+     * That pass cannot miss one. A missed pattern α has {@code u(α,D_old) ≤ ⌈θ₀⌉ − 1}, because utilities are
+     * integers, and {@code u(α,D) ≥ minUtil}; utility is additive over the partition, so
+     * {@code u(α,ΔD) = u(α,D) − u(α,D_old) ≥ minUtil − ⌈θ₀⌉ + 1}. Mining the increments at that threshold
+     * therefore surfaces it, provided the threshold is at least 1. It is whenever θ₀ does not exceed the current
+     * minUtil, hence always for μ ≤ 1. Otherwise the query is answered by a full re-mine, see
+     * {@link #thresholdFallbacks}.
      * <p>
-     * The threshold is not a free parameter. μ = 1 gives θ₀ = δ·U(D_old) and hence a discovery
+     * The threshold is not a free parameter. Up to rounding, μ = 1 gives θ₀ = δ·U(D_old) and hence a discovery
      * threshold of δ·U(D) − δ·U(D_old) = δ·U(ΔD), so each part is mined at its own natural threshold.
      * That is the condition the partition lemma in {@link #discoverFrom} needs. It is also the cost
      * minimum in practice: seeding grows cheaper as θ₀ rises while discovery grows dearer, and the two
@@ -1265,6 +1267,9 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
     // =====================================================================
     //  CLASSIFICATION: promote SHS->HS
     // =====================================================================
+    /** A maximum period equal to the bound is regular. */
+    private boolean regular(int maxPer) { return FAULT == 27 ? maxPer < maxReg : maxPer <= maxReg; }
+
     private void classify() {
         highUtility.clear();
         bufferedN = 0;
@@ -1276,7 +1281,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         if (evictPermanentlyIrregular) {
             int bound = finalMaxReg();
             if (bound != Integer.MAX_VALUE) {
-                // The test is the FLOOR max(pi, N - lastSid), not pi alone. Silence raises it: on the
+                // The test is the FLOOR max(pi, n - lastSeqId) (0-based ids), not pi alone. Silence raises it: on the
                 // next recurrence the current gap crystallizes into an inner period at least that
                 // long, and with no recurrence the tail itself keeps growing. Either way the floor
                 // is monotone, so a pattern whose floor has passed the bound is irregular in every
@@ -1293,7 +1298,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         for (Pat p : pats) {
             if (p.lastSeqId == -1) continue;
             int trueMaxPer = p.trueMaxPer(n);
-            if (trueMaxPer > maxReg) continue;                  // irregular -> discard from output (Corollary 2)
+            if (!regular(trueMaxPer)) continue;                 // irregular -> discard from output (Corollary 2)
             if (p.utility >= minUtil)
                 highUtility.put(formatPattern(p.ext, p.item), new long[]{p.utility, trueMaxPer});
             else if (p.utility >= bufferThreshold) bufferedN++; // count only; do NOT materialize a String per SHS
@@ -1324,7 +1329,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         if ((rt.totalMemory() - rt.freeMemory()) / (1024.0 * 1024.0) <= memoryBudgetMB) return;
 
         Pat[] keep = pats.clone();
-        // Descending FLOOR max(pi, n - lastSid): the fixed period says how much growth a pattern
+        // Descending FLOOR max(pi, n - lastSeqId) (0-based ids): the fixed period says how much growth a pattern
         // needs, and the silence since its last occurrence is the floor of every inner period a
         // recurrence could now create -- so together they rank exactly how far each pattern's
         // chance lies, under every future the feed might have.
@@ -1429,12 +1434,33 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
     public int anchorPolicy = ANCHOR_KEEP;
 
     /**
-     * Use the integer discovery threshold {@code minUtil - ceil(θ₀) + 1} instead of {@code minUtil - θ₀}.
+     * Use the integer discovery threshold {@code minUtil - ceil(θ₀) + 1} (default) instead of {@code minUtil - θ₀}.
      * A pattern the anchor does not cover has anchor utility at most ceil(θ₀) - 1, because utilities
-     * are integers, so its increment utility is at least the tighter value. The tighter threshold is
-     * never below 1, which removes the non-positive-threshold case that otherwise skips discovery.
+     * are integers, so its increment utility is at least the tighter value. With λ <= 1 the threshold is at
+     * least 1 at every query, since minUtil never falls below its value at the anchor. With λ > 1, θ₀ can
+     * exceed minUtil and the threshold can be 0 or negative; see {@link #discoveryCannotAnswer()}. False keeps
+     * the looser threshold, as a control only.
      */
-    public boolean integerDiscoveryThreshold = false;
+    public boolean integerDiscoveryThreshold = true;
+
+    /** Queries answered by a full re-mine because no positive discovery threshold exists (θ₀ > minUtil). */
+    public int thresholdFallbacks = 0;
+
+    /** The utility a pattern the anchor does not cover must reach in the window to qualify now; mining starts at this value. */
+    private long discoveryThreshold() {
+        return integerDiscoveryThreshold ? minUtil - (long) Math.ceil(seedThreshold0) + 1
+                : (long) Math.ceil(minUtil - seedThreshold0);
+    }
+
+    /**
+     * True when a qualifying pattern may be neither tracked nor present in the window. With the integer threshold tau < 1
+     * means ceil(θ₀) > minUtil: a pattern with anchor utility in [minUtil, ceil(θ₀)) qualifies already, was never seeded,
+     * and need not occur in the window at all, so mining the window cannot find it at any threshold. The query is then
+     * answered by one full re-mine of the database. It holds for a query right after seeding too (empty window).
+     */
+    private boolean discoveryCannotAnswer() {
+        return FAULT != 25 && FAULT != 26 && minUtil - (long) Math.ceil(seedThreshold0) + 1 < 1;
+    }
 
     /**
      * Tell the engine that the discovery window is a suffix of the database (it always is: the raw
@@ -1474,7 +1500,11 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * pattern in a batch is dropped from its list; 21: with {@link #rescanRegularity}, the lists built after seeding miss the
      * first chunk of D_old (both caught by test.RescanCheck); 22: the maintenance merge loses the gap between two chunks;
      * 23: the trie traversal's dominance memo keys on the trie node alone, ignoring the end event; 24: the rematch frontier keeps the
-     * first utility reaching a position instead of the largest (22-24 caught by test.EmbeddingEnumerationCheck).
+     * first utility reaching a position instead of the largest (22-24 caught by test.EmbeddingEnumerationCheck); 25: the discovery
+     * threshold loses its +1 and a non-positive threshold skips discovery silently (the behaviour before the fix); 26: the
+     * threshold keeps its +1 but a non-positive one still skips discovery silently; 27: a pattern whose maximum period equals the
+     * bound is rejected (25-27 caught by the answers of test.EmbeddingEnumerationCheck); 28: the threshold loses its +1 alone,
+     * which costs work but no pattern (caught by that check's threshold comparison).
      */
     public static int FAULT = 0;
 
@@ -1638,6 +1668,11 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
             fusedSeedAnswer();
             discMs += System.currentTimeMillis() - t0;
             reconciled = true;
+        } else if (discoverExact && !reconciled && initialized && discoveryCannotAnswer()) {
+            long t0 = System.currentTimeMillis();
+            answerByFullRemine();
+            discMs += System.currentTimeMillis() - t0;
+            reconciled = true;
         } else if (discoverExact && !reconciled && costCapped) {
             long t0 = System.currentTimeMillis();
             cappedAnswer();
@@ -1683,20 +1718,40 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         lastQueryThreshold = minUtil;
         lastQueryCandidates = pats.length;
         lastQueryAction = 4;
+        if (discoveryCannotAnswer()) answerByFullRemine();              // λ > 1: the seed misses patterns in [minUtil, θ₀)
     }
 
-    /** Query-time reconciliation (2-part split): mine ALL increments at θ_disc = minUtil − θ₀. */
+    /** Bytes of this miner's own flat copy of the sequences: allocated array lengths, not only the used part. */
+    public long dataCopyBytes() {
+        return 4L * data.items.length + 8L * data.utils.length + 8L * data.rems.length
+                + 4L * data.eventItemStart.length + 4L * data.seqEventStart.length;
+    }
+
+    /** Answer the query by one full re-mine; the anchor, the tracked set and the window are left as they are. */
+    private void answerByFullRemine() {
+        lastQueryMineMs = lastQueryRebuildMs = 0;
+        lastQueryFresh = lastQueryGapRejected = 0;
+        lastQueryIncrementSeqs = increments.size();
+        lastQueryAction = 1;
+        thresholdFallbacks++;
+        fullRemine();
+        lastQueryThreshold = discoveryThreshold();                      // reported as it was: below 1
+    }
+
+    /** Query-time reconciliation (2-part split): mine ALL increments at θ_disc = minUtil − ⌈θ₀⌉ + 1. */
     private void reconcile() {
         lastQueryMineMs = lastQueryRebuildMs = lastQueryThreshold = 0;
         lastQueryCandidates = lastQueryFresh = lastQueryGapRejected = 0;
         lastQueryIncrementSeqs = increments.size();
         if (increments.isEmpty()) return;
-        double threshold = integerDiscoveryThreshold
-                ? minUtil - (long) Math.ceil(seedThreshold0) + 1
-                : minUtil - seedThreshold0;                   // θ₀ = δ·U(D_old) ⟹ θ_disc = δ·U(ΔD)
+        long threshold = discoveryThreshold();
+        if (FAULT == 25) threshold = (long) Math.ceil(minUtil - seedThreshold0);
+        if (FAULT == 28) threshold -= 1;
         if (FAULT == 1) threshold += 1;
-        lastQueryThreshold = (long) Math.ceil(threshold);
-        discoverFrom(increments, threshold);
+        lastQueryThreshold = threshold;
+        if (threshold <= 0 && (FAULT == 25 || FAULT == 26)) return;     // FAULT 25, 26: skip silently
+        // The looser control threshold can be 0 where the integer one is 1; mining at 1 finds the same patterns.
+        discoverFrom(increments, Math.max(1, threshold));
     }
 
     /** The adaptive query: discovery from the anchor or a full re-mine, by r against kappa. */
@@ -1796,8 +1851,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      */
     private boolean boundSkips() {
         long t = System.nanoTime();
-        long theta = integerDiscoveryThreshold ? minUtil - (long) Math.ceil(seedThreshold0) + 1
-                : (long) Math.ceil(minUtil - seedThreshold0);
+        long theta = discoveryThreshold();
         if (windowGate) {
             lastSelectorB = seedMaxReg;
             boolean gated = HeavyBound.windowGated(increments.size(), seedMaxReg);
@@ -1965,6 +2019,26 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         try { Thread.sleep(20); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
     }
 
+    /**
+     * The whole database in batch form, copied back from the flat storage. Only the re-mining policies keep the raw
+     * sequences ({@link #allRaw}); the others need them only when a query has no positive discovery threshold, so they
+     * pay for a copy then instead of holding the data twice.
+     */
+    private List<List<int[]>> rawDatabase() {
+        List<List<int[]>> out = new ArrayList<>(data.numSequences);
+        for (int s = 0; s < data.numSequences; s++) {
+            List<int[]> seq = new ArrayList<>(data.seqEventStart[s + 1] - data.seqEventStart[s]);
+            for (int ge = data.seqEventStart[s]; ge < data.seqEventStart[s + 1]; ge++) {
+                int p0 = data.eventItemStart[ge], m = data.eventItemStart[ge + 1] - p0;
+                int[] ev = new int[2 * m];
+                for (int j = 0; j < m; j++) { ev[2 * j] = data.items[p0 + j]; ev[2 * j + 1] = (int) data.utils[p0 + j]; }
+                seq.add(ev);
+            }
+            out.add(seq);
+        }
+        return out;
+    }
+
     /** Re-mine the whole database with a fresh engine and answer from it; records the cost. */
     private void fullRemine() {
         lastQueryThreshold = minUtil;
@@ -1979,7 +2053,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         e.forcedMaxReg = maxReg;
         e.forcedMinUtil = minUtil;
         e.measureMemory = measureMemoryOnQuery;
-        e.runAlgorithmInMemory(allRaw, minUtilRatio, maxRegRatio);
+        e.runAlgorithmInMemory(adaptiveQuery || costCapped ? allRaw : rawDatabase(), minUtilRatio, maxRegRatio);
         highUtility.clear();
         for (Map.Entry<String, AlgoRHUSPMinerParallel.PatternResult> en : e.finalPatterns.entrySet())
             highUtility.put(en.getKey(), new long[]{en.getValue().utility, en.getValue().periodicity});
@@ -2039,7 +2113,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      *
      * <p>This method mines one part and folds its candidates into the tracked set. Callers:
      * <ul>
-     *   <li>{@link #reconcile()}: part = all increments, threshold = minUtil − θ₀ (coarse 2-part split:
+     *   <li>{@link #reconcile()}: part = all increments, threshold = minUtil − ⌈θ₀⌉ + 1 (coarse 2-part split:
      *       fewest candidates, but exact only at query time);</li>
      *   <li>{@link #partitionMine}: part = Δ_k, threshold = δ·U(Δ_k) (fine k-part split: each sequence
      *       mined exactly once, ever, and the answer is exact after EVERY batch).</li>
@@ -2050,22 +2124,14 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
      * the one that crosses it three batches later. Dropping it would re-open the ceiling.
      */
     private void discoverFrom(List<List<int[]>> part, double threshold) {
-        // threshold = minUtil - θ₀. When it drops to zero or below, θ₀ has caught up with minUtil and
-        // the partition lemma stops saying anything: its second branch, u(α,ΔD) ≥ minUtil - θ₀, becomes
-        // true for every pattern, so completeness would require enumerating all of ΔD rather than
-        // skipping it. Returning here is therefore a cost guard, NOT a soundness argument: a pattern
-        // absent from D_old and high-utility only in ΔD would be missed.
-        //
-        // WHEN IT FIRES DEPENDS ON THE CALLER'S QUERY POINT, not on λ alone. θ₀ is frozen at seeding
-        // while minUtil grows with the data, so the threshold is SMALLEST at the FIRST query and only
-        // widens after. The condition is λ < U(D at the query)/U(D_old): with the uniform split
-        // (D_old = 25%) that ceiling is 2 after the first batch, 3 after the second and 4 after the
-        // third. The reported runs query once, at the end, so the ceiling is 4 and λ ≤ 3 never trips
-        // it. A caller who queries after EVERY batch faces the ceiling of 2, where λ = 3 trips it and
-        // this method returns having mined nothing, and silently, since a cost guard cannot report a
-        // correctness loss. Query per batch with λ > 1 and the answer is no longer exact; use
-        // partitionMine for that access pattern, or keep λ below the first query's ceiling.
-        if (part.isEmpty() || threshold <= 0) return;
+        // The caller passes a positive threshold. A query whose θ₀ exceeds minUtil has none and never gets here: it is
+        // answered by a full re-mine (discoveryCannotAnswer). partitionMine passes δ·U(Δ_k), positive unless the batch has
+        // no utility at all, and such a batch cannot lift any pattern over minUtil.
+        if (part.isEmpty()) return;
+        if (threshold <= 0) {
+            if (AdaptiveBuffer.batchUtility(part) == 0) return;
+            throw new IllegalStateException("discovery called with threshold " + threshold + "; the result would be incomplete");
+        }
 
         java.util.function.Supplier<AlgoRHUSPMinerParallel> mk = () -> {
             AlgoRHUSPMinerParallel e = new AlgoRHUSPMinerParallel();
@@ -2179,7 +2245,7 @@ public class AlgoPRIncHUSP implements IncrementalHUSPMiner {
         for (Pat p : fresh) {
             if (p.lastSeqId == -1 || p.utility < minUtil) continue;
             int trueMaxPer = p.trueMaxPer(n);
-            if (trueMaxPer > maxReg) continue;
+            if (!regular(trueMaxPer)) continue;
             highUtility.put(formatPattern(p.ext, p.item), new long[]{p.utility, trueMaxPer});
             discAccepted++;
         }

@@ -1,0 +1,16 @@
+package test;
+import algorithms.*; import java.util.*;
+/** Seeding of the proposed miner over a growing old part: nodes and tracked patterns, or the class of the error. */
+public final class SeedGrowth {
+    public static void main(String[] a) throws Exception {
+        String ds=a[0]; double d=Double.parseDouble(a[1]), r=Double.parseDouble(a[2]); int B=Integer.parseInt(a[3]);
+        ExpConfig.absoluteMode=true; ExpConfig.absoluteB=B;
+        List<List<int[]>> all=ExpUtil.loadAll(a[4]+"/"+ds+"_seq.txt",a[4]+"/"+ds+"_eui.txt"); long U=ExpUtil.totalUtil(all);
+        for(int i=5;i<a.length;i++){ double f=Double.parseDouble(a[i]); int n=(int)(all.size()*f);
+            AlgoPRIncHUSP m=ExpConfig.newProposed(6); long n0=AlgoRHUSPMinerParallel.NODES_TOTAL.get(); String res;
+            List<List<int[]>> old=new ArrayList<>(all.subList(0,n));
+            try{ m.hintTotalSequences(all.size()); m.initialBuild(old,d,r); res="tracked "+m.trackedCount(); }
+            catch(Throwable e){ Throwable c=e; while(c.getCause()!=null)c=c.getCause(); res=c.getClass().getSimpleName(); }
+            System.out.printf("%s old %.2f n %d minUtil %d B/n %.2f nodes %d %s%n",ds,f,n,(long)Math.ceil(d*ExpUtil.totalUtil(old)),(double)B/n,AlgoRHUSPMinerParallel.NODES_TOTAL.get()-n0,res); System.out.flush(); m.close(); }
+    }
+}

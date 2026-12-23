@@ -273,7 +273,7 @@ public final class RunContext {
     /** Signature of every knob that changes the NUMBERS; bump the prefix if the schema changes.
      *  v3: proposed maintain = content-driven parallel trie (lazy retired); S5 ablation = trie vs
      *  inverted-index.
-     *  v5: the proposed miner is now EXACT (sound ρ·N_final seed prune + ΔD discovery at minUtil−θ₀,
+     *  v5: the proposed miner is now EXACT (sound ρ·N_final seed prune + ΔD discovery, then at minUtil−θ₀,
      *  θ₀ at its natural value μ=1). Adds S9 (θ₀ sweep) and S10 (exactness ablation). Every v4 and older
      *  dir is a DIFFERENT algorithm with different recall and must never be resumed into. */
     private static String signature(List<DatasetSpec> suite) {

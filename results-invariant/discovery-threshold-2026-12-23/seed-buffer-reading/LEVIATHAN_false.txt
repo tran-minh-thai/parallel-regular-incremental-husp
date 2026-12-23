@@ -1,0 +1,4 @@
+LEVIATHAN early=false A mu=0.4 tracked-after-seed 12191 tracked-end 6380 answers 3340 hits 3340 of 3340 recall 1.0000
+LEVIATHAN early=false A mu=0.9 tracked-after-seed 3837 tracked-end 2757 answers 2612 hits 2612 of 3340 recall 0.7820
+LEVIATHAN early=false B mu=0.4 tracked-after-seed 27051 tracked-end 5961 answers 3314 hits 3314 of 3340 recall 0.9922
+LEVIATHAN early=false B mu=0.9 tracked-after-seed 3983 tracked-end 2295 answers 2185 hits 2185 of 3340 recall 0.6542
